@@ -53,8 +53,9 @@ def main():
     n = len(xs)
     rows["fbcca"] = dict(ms_per_trial=1000 * timed(lambda: fbcca_scores(xs.astype(np.float64), f))[0] / n)
     rows["cir"] = dict(ms_per_trial=1000 * timed(lambda: cir_scores(xs, w, r, f, p))[0] / n)
-    t_dual, dual = timed(lambda: t07.dual_scores(xs, fb, w, r, basis, f, p))
-    rows["on_dual"] = dict(ms_per_trial=1000 * t_dual / n, note="含每 10 个试次一次的适应（摊到每个试次）")
+    # 教师的初始伪标签来自 FBCCA，其开销计入教师
+    t_dual, dual = timed(lambda: t07.dual_scores(xs, fbcca_scores(xs.astype(np.float64), f), w, r, basis, f, p))
+    rows["on_dual"] = dict(ms_per_trial=1000 * t_dual / n, note="含 FBCCA 得分和每 10 个试次一次的适应（摊到每个试次）")
     for size in (120, 230):
         rows[f"on_dual_update_{size}"] = dict(ms_per_update=1000 * timed(
             lambda: t02h.adapt(xs[:size], fb[:size], w, r, basis, f, p, "dual"))[0],
