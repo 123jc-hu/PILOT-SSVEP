@@ -1,4 +1,5 @@
-"""正文中尚无检验的比较：学习曲线首末段、伪标签准确率、已见与未见目标的收益、PILOT-OTDCA 与最强现有方法。
+"""正文中尚无检验的比较：学习曲线首末段、伪标签准确率、已见与未见目标的收益、PILOT-OTDCA 与最强现有方法、
+各窗长与最高 ITR、在线 TDCA 的标签、教师的延迟搜索。
 全部为配对双侧 Wilcoxon，未校正；配对按被试编号对齐。
 """
 
@@ -69,6 +70,36 @@ def main():
         a = {s: v / 100 for s, v in t12[ds, "fuse_otdca"].items()}  # T12 已是百分数
         b = {s: v / 100 for s, v in t17[ds, best].items()}
         test(rows, "PILOT-OTDCA vs best existing", ds, a, b, "PILOT-OTDCA", best)
+    # 各窗长的收益（§5.5）；最高 ITR 所在窗长两种方法相同；by_subject 乘了 100，ITR 除回去
+    t10 = ROOT / "results/t10/per_subject.csv"
+    acc = by_subject(t10, ("dataset", "window", "method"), "acc_unseen", lambda r: True)
+    itr = {k: {s: v / 100 for s, v in d.items()}
+           for k, d in by_subject(t10, ("dataset", "window", "method"), "itr", lambda r: True).items()}
+    e01 = by_subject(ROOT / "results/e01/per_subject.csv", ("window", "method"), "itr", lambda r: True)
+    itr |= {("eldBETA", *k): {s: v / 100 for s, v in d.items()} for k, d in e01.items()}
+    for ds in ("UCSD", "Wearable"):
+        for w in ("0.3", "0.5", "0.7", "1.0"):
+            test(rows, f"window {w}", ds, acc[ds, w, "fuse_prior"], acc[ds, w, "oaeca_m"], "PILOT-OAECA", "OAECA-M")
+    for ds in ("Benchmark", "BETA", "UCSD", "Wearable", "eldBETA"):
+        peak = {m: max(("0.3", "0.5", "0.7", "1.0"), key=lambda w: np.mean(list(itr[ds, w, m].values())))
+                for m in ("fuse_prior", "oaeca_m")}
+        assert peak["fuse_prior"] == peak["oaeca_m"]
+        w = peak["oaeca_m"]
+        test(rows, f"peak ITR at {w}", ds, itr[ds, w, "fuse_prior"], itr[ds, w, "oaeca_m"], "PILOT-OAECA", "OAECA-M")
+    # 在线 TDCA：eldBETA 上的收益（表 3），以及 Wearable 上它自己的标签与教师标签的准确率（§6.1）
+    e01 = by_subject(ROOT / "results/e01/per_subject.csv", ("window", "method"), "acc_unseen", lambda r: True)
+    e01 = {k: {s: v / 100 for s, v in d.items()} for k, d in e01.items()}  # E01 已是百分数
+    test(rows, "PILOT-OTDCA vs host", "eldBETA", e01["0.5", "fuse_otdca"], e01["0.5", "otdca"], "PILOT-OTDCA", "online TDCA")
+    own, taught = {}, {}
+    for s in range(1, DATASETS["Wearable"] + 1):
+        d = np.load(PREDICTIONS.parent / f"t12/B/online/Wearable_w0.5/S{s}.npz")
+        own[s], taught[s] = 100 * (d["lab_otdca"] == d["y"]).mean(), 100 * (d["on_dual"] == d["y"]).mean()
+    test(rows, "pseudo-label accuracy", "Wearable", taught, own, "teacher labels", "OTDCA labels")
+    # 教师单独加逐试次延迟搜索（补充材料 S4）
+    t14 = by_subject(ROOT / "results/t14/per_subject.csv", ("dataset", "window", "method"), "acc_unseen", lambda r: True)
+    for ds in ("BETA", "Wearable"):
+        for w in ("0.3", "0.5", "0.7", "1.0"):
+            test(rows, f"latency search {w}", ds, t14[ds, w, "on_dual_s"], t14[ds, w, "on_dual"], "pCIR-OA search", "pCIR-OA")
     write_csv(ROOT / "results/paper/extra_tests.csv", list(rows[0]), rows)
     for r in rows:
         print(f"{r['claim']:28s} {r['dataset']:10s} {r['a']:15s} {r['mean_a']:6.1f} vs {r['b']:15s} {r['mean_b']:6.1f} "

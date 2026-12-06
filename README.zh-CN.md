@@ -83,10 +83,10 @@ pip install -r requirements.txt
 python scripts/paper_tables.py                 # 由 T05–T09 生成表 3，写到 results/paper/
 python scripts/paper_table3_significance.py    # 表 3 的显著性标记
 python scripts/paper_table7_significance.py    # 表 7 的显著性标记
-python scripts/paper_extra_tests.py            # 第 5 节中其余的配对检验
+python scripts/paper_extra_tests.py            # 第 5、6 节和补充材料 S4 中的其他配对检验
 ```
 
-以上脚本只读取 `results/`，只有 `paper_extra_tests.py` 还需要 T17 和 E01 的逐试次预测。表 3 中在线 msCCA、msTRCA、TDCA 的行来自 `results/t12/`，UCSD 和可穿戴数据集上其余的格子来自 `results/t21/`，eldBETA 一列来自 `results/e01/`。
+以上脚本只读取 `results/`，只有 `paper_extra_tests.py` 还需要 T12、T17 和 E01 的逐试次预测。表 3 中在线 msCCA、msTRCA、TDCA 的行来自 `results/t12/`，UCSD 和可穿戴数据集上其余的格子来自 `results/t21/`，eldBETA 一列来自 `results/e01/`。
 
 `scripts/paper_figures.py` 把图 2、4–6、图 8、图 S1 和图 S2 写到 `results/paper/figs/`。其中图 2、5、6、8、S1、S2 只需要 `results/`；单独生成某一张图，例如图 5：
 

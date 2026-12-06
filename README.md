@@ -83,10 +83,10 @@ pip install -r requirements.txt
 python scripts/paper_tables.py                 # Table 3 from T05–T09, written to results/paper/
 python scripts/paper_table3_significance.py    # significance marks of Table 3
 python scripts/paper_table7_significance.py    # significance marks of Table 7
-python scripts/paper_extra_tests.py            # further paired tests reported in Section 5
+python scripts/paper_extra_tests.py            # further paired tests reported in Sections 5 and 6 and Supp. S4
 ```
 
-These read only `results/`, except `paper_extra_tests.py`, which also needs the per-trial predictions of T17 and E01. The rows of Table 3 for online msCCA, msTRCA and TDCA come from `results/t12/`, the remaining cells for UCSD and the wearable dataset from `results/t21/`, and the eldBETA column from `results/e01/`.
+These read only `results/`, except `paper_extra_tests.py`, which also needs the per-trial predictions of T12, T17 and E01. The rows of Table 3 for online msCCA, msTRCA and TDCA come from `results/t12/`, the remaining cells for UCSD and the wearable dataset from `results/t21/`, and the eldBETA column from `results/e01/`.
 
 `scripts/paper_figures.py` writes Figs. 2, 4–6, 8, S1 and S2 to `results/paper/figs/`. Figs. 2, 5, 6, 8, S1 and S2 need only `results/`; to draw one of them alone, for example Fig. 5:
 

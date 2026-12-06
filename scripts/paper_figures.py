@@ -78,7 +78,7 @@ def fig_learning_curves(bin_size=20):
         title(ax, "abcde"[i], ds)   # n 写在图题里
         ax.set_xlim(0, n_bins * bin_size)
         ax.set_xlabel("Trial position")
-    axes[0].set_ylabel("Unseen-frequency accuracy (%)")
+    axes[0].set_ylabel("Unseen-target accuracy (%)")
     fig.tight_layout(w_pad=1.2)
     shared_legend(fig, axes[0])
     save(fig, "learning_curves")
@@ -182,7 +182,7 @@ def fig_window_curves():
     for i, ds in enumerate(DATASETS):
         sub = [r for r in t10 if r["dataset"] == names[ds]]
         windows = sorted({float(r["window"]) for r in sub})
-        for row, key, label in ((0, "acc_unseen", "Unseen-frequency accuracy (%)"), (1, "itr", "ITR (bits/min)")):
+        for row, key, label in ((0, "acc_unseen", "Unseen-target accuracy (%)"), (1, "itr", "ITR (bits/min)")):
             ax = axes[row, i]
             for m in CURVE_METHODS:
                 vals = np.array([[float(r[key]) for r in sorted((r for r in sub if r["method"] == m and float(r["window"]) == w),
@@ -234,7 +234,7 @@ def fig_latency():
         ax.fill_between(d, mu - se, mu + se, color=color, alpha=0.13, lw=0)
         ax.plot(d, mu, color=color, ls=ls, lw=1.3, label=label)
     ax.set_xlabel("Test-time latency mismatch δ (ms)")
-    ax.set_ylabel("Unseen-frequency accuracy (%)")
+    ax.set_ylabel("Unseen-target accuracy (%)")
     fig.tight_layout()
     shared_legend(fig, ax, ncol=2)
     save(fig, "latency_sensitivity")
