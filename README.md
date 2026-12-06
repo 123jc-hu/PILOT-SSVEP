@@ -4,10 +4,10 @@ English | [中文](README.zh-CN.md)
 
 Code and summary results for the manuscript
 
-> **PILOT: Population stimulus priors as plug-in teachers for calibration-free online SSVEP decoding at unseen frequencies**
+> **PILOT: Calibration-free online SSVEP decoding at unseen frequencies with population stimulus priors**
 > Jincheng Hu, Jiaxin Li, Ping Xie, Sha Wang, Mengchen Liu, Guoqian Jiang (Yanshan University)
 
-A new user of an SSVEP brain–computer interface meets frequencies that no previous user has seen, and has only unlabeled trials. PILOT is a plug-in module for existing online methods in this setting:
+A new user of an SSVEP brain–computer interface meets frequencies that no previous user has seen, and has only unlabeled trials. PILOT is a plug-in framework for existing online methods in this setting:
 
 1. **Population prior (pCIR):** fitted on other users of the same recording setup at seen frequencies, one spatial filter and one impulse response, shared across subjects and stimuli, generate templates for unseen frequencies between the seen ones.
 2. **Online adaptation (pCIR-OA):** the prior adapts to the new user from unlabeled trials through a user-specific spatial filter and a low-rank offset of the impulse response.

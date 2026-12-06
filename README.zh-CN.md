@@ -4,10 +4,10 @@
 
 本仓库是以下论文的代码和汇总结果：
 
-> **PILOT: Population stimulus priors as plug-in teachers for calibration-free online SSVEP decoding at unseen frequencies**
+> **PILOT: Calibration-free online SSVEP decoding at unseen frequencies with population stimulus priors**
 > Jincheng Hu, Jiaxin Li, Ping Xie, Sha Wang, Mengchen Liu, Guoqian Jiang（燕山大学）
 
-SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率，而且只有无标签试次。PILOT 是面向这一场景、可插入现有在线方法的模块：
+SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率，而且只有无标签试次。PILOT 是面向这一场景、可接入现有在线方法的即插即用框架：
 
 1. **群体先验（pCIR）：**在同一采集设置的其他用户、已见频率上拟合，由一个跨被试、跨刺激共享的空间滤波器和一个冲激响应生成已见频率之间的未见频率模板。
 2. **在线适应（pCIR-OA）：**通过用户自己的空间滤波器和冲激响应的低秩偏移，用无标签试次适应新用户。
