@@ -31,24 +31,24 @@ Code comments and docstrings are in Chinese; function and variable names are in 
 
 | ID | Script | Content | Manuscript |
 |---|---|---|---|
-| T02 | `t02_mechanism.py`, `t02_summarize.py` | Shifting the test window by ±12 ms | Sec. 5.6 |
-| T02b | `t02b_latency.py`, `t02b_summarize.py` | Latency-mismatch sweep and per-trial latency search | Sec. 5.6, Supp. S4, Fig. S2 |
+| T02 | `t02_mechanism.py`, `t02_summarize.py` | Shifting the test window by ±12 ms | Sec. 5.9 |
+| T02b | `t02b_latency.py`, `t02b_summarize.py` | Latency-mismatch sweep and per-trial latency search | Sec. 5.9, Supp. S4, Fig. S2 |
 | T02f, T02h, T03 | `t02f_online_tta.py`, `t02h_reliable_pseudolabel.py`, `t03_beta_internal.py` | pCIR-OA with and without the prior; pseudo-label chosen between prior and FBCCA | Table 4 |
-| T04 | `t04_cross_dataset.py` | Prior fitted on Benchmark, tested on BETA | Sec. 5.6 |
-| T05 | `t05_baselines.py`, `t05_stage_b.py`, `t05_stage_c.py` | OACCA and OAECA-M under their original protocols; baselines on Benchmark and BETA | Sec. 4.3, Table 3, Figs. 2, 5 |
-| T06 | `t06_ucsd.py` | UCSD dataset | Table 3, Figs. 2, 5 |
-| T07, T08 | `t07_prior_oaeca.py`, `t08_teacher_oacca.py` | Teacher inside OAECA-M and OACCA | Table 3, Figs. 2, 3, 5 |
-| T09 | `t09_wearable.py` | Wearable dataset, wet and dry recordings | Table 3, Figs. 2, 3, 5 |
-| T10 | `t10_window_curve.py` | Window lengths 0.3–1.0 s and ITR | Sec. 5.3, Fig. 4 |
-| T11, T15 | `t11_dynamic_stopping.py`, `t11_seen_theta.py`, `t15_wearable_stopping.py` | Causal dynamic stopping; thresholds chosen on seen targets only (`results/t11/seen_theta.md`) | Sec. 4.2, 5.10, Table 7, Fig. S3 |
+| T04 | `t04_cross_dataset.py` | Prior fitted on Benchmark, tested on BETA | Sec. 5.9 |
+| T05 | `t05_baselines.py`, `t05_stage_b.py`, `t05_stage_c.py` | OACCA and OAECA-M under their original protocols; baselines on Benchmark and BETA | Sec. 4.3, Table 3, Figs. 4, 6 |
+| T06 | `t06_ucsd.py` | UCSD dataset | Table 3, Figs. 4, 6 |
+| T07, T08 | `t07_prior_oaeca.py`, `t08_teacher_oacca.py` | Teacher inside OAECA-M and OACCA | Table 3, Figs. 2, 4, 6 |
+| T09 | `t09_wearable.py` | Wearable dataset, wet and dry recordings | Table 3, Figs. 2, 4, 6 |
+| T10 | `t10_window_curve.py` | Window lengths 0.3–1.0 s and ITR | Sec. 5.5, Fig. 5 |
+| T11, T15 | `t11_dynamic_stopping.py`, `t11_seen_theta.py`, `t15_wearable_stopping.py` | Causal dynamic stopping; thresholds chosen on seen targets only (`results/t11/seen_theta.md`) | Sec. 4.2, 5.6, Table 6, Fig. S3 |
 | T12 | `t12_stage_a.py`, `t12_stage_b.py` | Online msCCA, msTRCA and TDCA under the original protocol and in our protocol; teacher inside online TDCA | Sec. 4.3, Table 3 |
 | T13 | `t13_prior_upgrade.py` | Higher-capacity zero-calibration priors | Table 4 |
 | T14 | `t14_teacher_search.py` | Per-trial latency search in the teacher | Table 4, Supp. S4 |
-| T16 | `t16_supplement.py` | Number of unseen targets, hyperparameters, number of source subjects | Sec. 5.9, Table 6, Fig. 8 |
-| T17 | `t17_two_routes.py` | Label replacement × score fusion; accuracy of the pseudo-labels the hosts learn from | Sec. 5.7, 5.8, Table 5, Fig. 7 |
-| T20 | `t20_group_a.py`, `t20_group_b.py`, `t20_group_c.py` | Prior fitted on all targets, speed–accuracy curves; imbalanced target use, controlled label accuracy; extrapolation beyond the seen band, prediction from source subjects | Sec. 5.9, Supp. S2, S3, S5 |
+| T16 | `t16_supplement.py` | Number of unseen targets, hyperparameters, number of source subjects | Sec. 5.10, Table 7, Fig. 8 |
+| T17 | `t17_two_routes.py` | Label replacement × score fusion; accuracy of the pseudo-labels the hosts learn from | Sec. 5.2, 5.3, Table 5, Fig. 3 |
+| T20 | `t20_group_a.py`, `t20_group_b.py`, `t20_group_c.py` | Prior fitted on all targets, speed–accuracy curves; imbalanced target use, controlled label accuracy; extrapolation beyond the seen band, prediction from source subjects | Sec. 5.10, Supp. S2, S3, S5 |
 | T21 | `t21_electrode_check.py`, `t21_table3_fill.py` | Electrode index of the wearable dataset; training-free methods and tt-CCA on UCSD and the wearable dataset | Supp. S1, Fig. S1, Table 3 |
-| E01 | `e01_eldbeta.py` | eldBETA | Table 3, Sec. 5.1, 5.3, 5.8 |
+| E01 | `e01_eldbeta.py` | eldBETA | Table 3, Figs. 2–6, Sec. 5.1–5.7 |
 | | `paper_timing.py`, `paper_timing_long.py` | Computational cost | Sec. 5.11, Table 8 |
 
 `wp1_feasibility.py`, `wp1_summarize.py`, `t02d_latent_cir.py` and `t02e_unlabeled_spatial.py` hold functions that the experiments above import; their own experiments are not reported in the manuscript.
@@ -85,13 +85,13 @@ python scripts/paper_extra_tests.py            # further paired tests reported i
 
 These read only `results/`. The rows of Table 3 for online msCCA, msTRCA and TDCA come from `results/t12/`, the remaining cells for UCSD and the wearable dataset from `results/t21/`, and the eldBETA column from `results/e01/`.
 
-`scripts/paper_figures.py` writes Figs. 2–5, 8, S1 and S2 to `results/paper/figs/`. Figs. 3, 4, 5, 8, S1 and S2 need only `results/`; to draw one of them alone, for example Fig. 4:
+`scripts/paper_figures.py` writes Figs. 2, 4–6, 8, S1 and S2 to `results/paper/figs/`. Figs. 2, 5, 6, 8, S1 and S2 need only `results/`; to draw one of them alone, for example Fig. 5:
 
 ```bash
 python -c "from scripts.paper_figures import fig_window_curves; fig_window_curves()"
 ```
 
-Fig. 2 (learning curves) and Fig. 7 (pseudo-label accuracy, `scripts/paper_interpret.py`) need the per-trial predictions of the experiments. Fig. 6 (`scripts/paper_interpret.py`) and Fig. S3 (speed–accuracy curves, `python scripts/t20_group_a.py summarize`) also need the data.
+Fig. 4 (learning curves) and Fig. 3 (pseudo-label accuracy, `scripts/paper_interpret.py`) need the per-trial predictions of the experiments. Fig. 7 (`scripts/paper_interpret.py`) and Fig. S3 (speed–accuracy curves, `python scripts/t20_group_a.py summarize`) also need the data.
 
 Tests: `python -m pytest tests` from the repository root. They read the raw data and the preprocessed caches.
 

@@ -3,7 +3,7 @@
 prior_interpretation  (a–c) 未见频率的生成模板与新被试实测平均（Benchmark，子带 1）；
                       (d,e) 先验空间滤波器的激活模式（Haufe 等的 A = Σw，Benchmark、BETA，子带 1–3）；
                       (f–k) 按 5×8 屏幕布局的逐目标准确率：OAECA-M、PILOT-OAECA 与差值（Benchmark、BETA）。
-pseudolabel_curves    宿主实际用于更新的伪标签准确率随呈现位置的变化（T17），有/无教师，四个数据集。
+pseudolabel_curves    宿主实际用于更新的伪标签准确率随呈现位置的变化（T17、E01），有/无教师，五个数据集。
 """
 
 import sys
@@ -21,6 +21,7 @@ from scripts.paper_style import AQUA, BLUE, DOUBLE, INK, INK2, ORANGE, plt, save
 from ssvep1 import data
 
 T17 = data.CACHE.parent / "results/t17"
+E01 = data.CACHE.parent / "results/e01/w0.5"
 # 9 导联的示意位置（俯视，前上后下），顺序同 data.CH：Pz, PO5, PO3, POz, PO4, PO6, O1, Oz, O2
 POS = np.array([(0, .62), (-.64, .26), (-.33, .26), (0, .26), (.33, .26), (.64, .26), (-.33, -.1), (0, -.1), (.33, -.1)])
 NAMES = ("Pz", "PO5", "PO3", "POz", "PO4", "PO6", "O1", "Oz", "O2")
@@ -108,15 +109,15 @@ def fig_prior_interpretation():
 
 
 def fig_pseudolabel_curves(bin_size=20):
-    names = ("Benchmark", "BETA", "UCSD", "Wearable")
+    names = ("Benchmark", "BETA", "UCSD", "Wearable", "eldBETA")
     series = (("lab_oacca", "OACCA, own labels", BLUE, (0, (3, 1.8))), ("lab_oacca_teacher", "OACCA+T (teacher labels)", BLUE, "-"),
               ("lab_oaeca_m", "OAECA-M, cleaned labels", AQUA, (0, (3, 1.8))), ("lab_oaeca_prior", "OAECA+T, cleaned labels", AQUA, "-"))
-    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.2), sharey=True)
+    fig, axes = plt.subplots(1, 5, figsize=(DOUBLE, 2.1), sharey=True)
     for ax, name in zip(axes, names):
-        n = t10.SUBJECTS[name]
+        n = 100 if name == "eldBETA" else t10.SUBJECTS[name]
         curves = {k: [] for k, *_ in series}
         for s in range(1, n + 1):
-            d = np.load(T17 / f"{name}_S{s}.npz")
+            d = np.load(E01 / f"S{s}.npz" if name == "eldBETA" else T17 / f"{name}_S{s}.npz")
             for k in curves:
                 c = (d[k] == d["y"]).mean(0)                  # 按呈现位置，10 种顺序平均
                 nb = len(c) // bin_size
@@ -128,7 +129,7 @@ def fig_pseudolabel_curves(bin_size=20):
             ax.fill_between(x, m - se, m + se, color=col, alpha=0.13, lw=0)
             ax.plot(x, m, color=col, ls=ls, lw=1.3, label=lab)
         ax.set_xlabel("Trial position")
-        title(ax, "abcd"[names.index(name)], f"{name}" + (" (wet)" if name == "Wearable" else ""))
+        title(ax, "abcde"[names.index(name)], f"{name}" + (" (wet)" if name == "Wearable" else ""))
     axes[0].set_ylabel("Pseudo-label accuracy (%)")
     fig.tight_layout()
     h, l = axes[0].get_legend_handles_labels()

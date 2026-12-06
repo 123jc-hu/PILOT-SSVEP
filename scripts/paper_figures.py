@@ -1,10 +1,10 @@
 """论文结果图（统一风格见 paper_style.py）。只读已有结果，不重新运行任何方法。
 
 图与证据：
-  learning_curves       在线学习曲线（4 个数据集，均值 ± 被试间标准误）——先验老师让适应更早起效
-  subject_scatter       逐被试：OAECA + 老师 对 OAECA-M（4 个数据集）——提升是否普遍
+  learning_curves       在线学习曲线（5 个数据集，均值 ± 被试间标准误）——先验老师让适应更早起效
+  subject_scatter       逐被试：OAECA + 老师 对 OAECA-M（5 个数据集）——提升是否普遍
   prior_quality_vs_gain 先验质量与老师收益（6 个条件 × 2 个宿主）——机制与适用边界
-  window_curves         窗长曲线：未见准确率与 ITR（4 个数据集）——短窗优势、长窗持平
+  window_curves         窗长曲线：未见准确率与 ITR（5 个数据集）——短窗优势、长窗持平
   latency_sensitivity   测试时延迟错配的敏感性——相位锁定先验的边界
 """
 
@@ -24,9 +24,9 @@ from ssvep1 import data
 from ssvep1.cir import _design, fit_cir
 
 R = data.CACHE.parent / "results"
-DATASETS = {"Benchmark": 35, "BETA": 70, "UCSD": 10, "Wearable (wet)": 102}
+DATASETS = {"Benchmark": 35, "BETA": 70, "UCSD": 10, "Wearable (wet)": 102, "eldBETA": 100}
 UNSEEN = {"Benchmark": np.arange(16, 24), "BETA": np.arange(16, 24), "UCSD": np.array([1, 4, 7, 10]),
-          "Wearable (wet)": np.array([1, 4, 7, 10])}
+          "Wearable (wet)": np.array([1, 4, 7, 10]), "eldBETA": np.array([3, 4, 5])}
 CURVE_METHODS = ("fbcca", "cir", "oacca", "oacca_teacher", "oaeca_m", "fuse_prior")
 
 
@@ -49,7 +49,9 @@ def predictions(ds, subject):
         assert np.array_equal(c["orders"], a["orders"]) and np.array_equal(a["orders"], b["orders"])
         return a["y"], dict(fbcca=c["fbcca"], cir=c["cir"], oacca=c["oacca_original"], oaeca_m=c["oaeca_m"],
                             oacca_teacher=b["oacca_teacher"], fuse_prior=a["fuse_prior"])
-    d = np.load(R / f"t09/wet_S{subject}.npz")
+    d = np.load(R / (f"t09/wet_S{subject}.npz" if ds == "Wearable (wet)" else f"e01/w0.5/S{subject}.npz"))
+    if ds == "eldBETA":
+        assert np.array_equal(d["unseen"], UNSEEN[ds])
     return d["y"], {k: d[k] for k in CURVE_METHODS}
 
 
@@ -59,7 +61,7 @@ def shared_legend(fig, ax, ncol=6, y=1.0):
 
 
 def fig_learning_curves(bin_size=20):
-    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.15))
+    fig, axes = plt.subplots(1, 5, figsize=(DOUBLE, 2.05))
     for i, (ax, ds) in enumerate(zip(axes, DATASETS)):
         curves = {k: [] for k in CURVE_METHODS}
         for s in range(1, DATASETS[ds] + 1):
@@ -73,7 +75,7 @@ def fig_learning_curves(bin_size=20):
         x = (np.arange(n_bins) + 0.5) * bin_size
         for k in CURVE_METHODS:
             band(ax, x, 100 * np.array(curves[k]), k)
-        title(ax, "abcd"[i], f"{ds} (n = {DATASETS[ds]})")
+        title(ax, "abcde"[i], ds)   # n 写在图题里
         ax.set_xlim(0, n_bins * bin_size)
         ax.set_xlabel("Trial position")
     axes[0].set_ylabel("Unseen-frequency accuracy (%)")
@@ -87,9 +89,13 @@ def per_subject(path, key, value, variant, acc="acc_unseen"):
 
 
 def fig_subject_scatter():
-    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.05))
+    e01 = [r for r in rows(ROOT / "results/e01/per_subject.csv") if r["window"] == "0.5"]   # E01 的准确率已是百分数
+    fig, axes = plt.subplots(1, 5, figsize=(DOUBLE, 1.85))
     for i, (ax, ds) in enumerate(zip(axes, DATASETS)):
-        if ds == "Wearable (wet)":
+        if ds == "eldBETA":
+            ours, base = ({int(r["subject"]): float(r["acc_unseen"]) / 100 for r in e01 if r["method"] == m}
+                          for m in ("fuse_prior", "oaeca_m"))
+        elif ds == "Wearable (wet)":
             ours, base = (per_subject(ROOT / "results/t09/per_subject.csv", "electrode", "wet", v) for v in ("fuse_prior", "oaeca_m"))
         else:
             ours, base = (per_subject(ROOT / "results/t07/per_subject.csv", "dataset", ds, v) for v in ("fuse_prior", "oaeca_m"))
@@ -104,7 +110,7 @@ def fig_subject_scatter():
                 bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85))
         ax.set_xlim(0, 100), ax.set_ylim(0, 100), ax.set_aspect("equal")
         ax.set_xticks([0, 50, 100]), ax.set_yticks([0, 50, 100])
-        title(ax, "abcd"[i], ds)
+        title(ax, "abcde"[i], ds)
         ax.set_xlabel("OAECA-M (%)")
     axes[0].set_ylabel("PILOT-OAECA (%)")
     fig.tight_layout(w_pad=1.0)
@@ -169,8 +175,10 @@ def fig_prior_quality():
 
 def fig_window_curves():
     t10 = rows(ROOT / "results/t10/per_subject.csv")
-    names = {"Benchmark": "Benchmark", "BETA": "BETA", "UCSD": "UCSD", "Wearable (wet)": "Wearable"}
-    fig, axes = plt.subplots(2, 4, figsize=(DOUBLE, 3.9), sharex=True)
+    # E01 的准确率是百分数，换成与 T10 相同的比例
+    t10 += [dict(r, dataset="eldBETA", acc_unseen=float(r["acc_unseen"]) / 100) for r in rows(ROOT / "results/e01/per_subject.csv")]
+    names = {"Benchmark": "Benchmark", "BETA": "BETA", "UCSD": "UCSD", "Wearable (wet)": "Wearable", "eldBETA": "eldBETA"}
+    fig, axes = plt.subplots(2, 5, figsize=(DOUBLE, 3.7), sharex=True)
     for i, ds in enumerate(DATASETS):
         sub = [r for r in t10 if r["dataset"] == names[ds]]
         windows = sorted({float(r["window"]) for r in sub})
@@ -185,8 +193,8 @@ def fig_window_curves():
                 ax.set_ylabel(label)
             if row == 1:
                 ax.set_xlabel("Window length (s)")
-        title(axes[0, i], "abcd"[i], f"{ds}")
-        title(axes[1, i], "efgh"[i])
+        title(axes[0, i], "abcde"[i], f"{ds}")
+        title(axes[1, i], "fghij"[i])
     fig.tight_layout(w_pad=1.0, h_pad=0.8)
     shared_legend(fig, axes[0, 0])
     save(fig, "window_curves")
