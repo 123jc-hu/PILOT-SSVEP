@@ -32,14 +32,23 @@ def test(rows, claim, ds, a, b, name_a, name_b):
 
 def main():
     rows = []
-    # 学习曲线（图 2）：首 40 个试次与 81 号以后，取 T07/T08 的分段结果
+    # 学习曲线（图 4）：首 40 个试次与 81 号以后，取 T07/T08 的分段结果
     seg = {**by_subject(ROOT / "results/t07/segments.csv", ("dataset", "variant", "segment"), "acc_unseen", lambda r: True),
            **by_subject(ROOT / "results/t08/segments.csv", ("dataset", "variant", "segment"), "acc_unseen", lambda r: True)}
     for ds, late in (("Benchmark", "81-240"), ("BETA", "81-160")):
         for part in ("1-40", late):
             test(rows, f"curve {part}", ds, seg[ds, "fuse_prior", part], seg[ds, "oaeca_m", part], "PILOT-OAECA", "OAECA-M")
             test(rows, f"curve {part}", ds, seg[ds, "oacca_teacher", part], seg[ds, "oacca", part], "OACCA+T", "OACCA")
-    # 伪标签准确率（图 7）与已见/未见目标的收益（图 6f–k），取 T17 的逐试次预测
+    # eldBETA 的学习曲线（图 4e）：一次会话只有 63 个试次，只比首 40 个试次；定义同 T07 的分段，取 E01 的逐试次预测
+    first = {}
+    for s in range(1, 101):
+        d = np.load(PREDICTIONS.parent / f"e01/w0.5/S{s}.npz")
+        u = np.isin(d["y"], d["unseen"])[:, :40]
+        for k in ("fuse_prior", "oaeca_m", "oacca_teacher", "oacca"):
+            first.setdefault(k, {})[s] = 100 * (d[k] == d["y"])[:, :40][u].mean()
+    test(rows, "curve 1-40", "eldBETA", first["fuse_prior"], first["oaeca_m"], "PILOT-OAECA", "OAECA-M")
+    test(rows, "curve 1-40", "eldBETA", first["oacca_teacher"], first["oacca"], "OACCA+T", "OACCA")
+    # 伪标签准确率（图 3）与已见/未见目标的收益（图 7f–k），取 T17 的逐试次预测
     for ds, n in DATASETS.items():
         lab, gain = {}, {}
         for s in range(1, n + 1):
