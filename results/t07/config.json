@@ -1,0 +1,22 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "fusion": "z(on_dual) + z(oaeca)，每试次对类得分 z 标准化，权重 1:1",
+  "delta": 0.015,
+  "n_neig": {
+    "Benchmark": 12,
+    "BETA": 10,
+    "UCSD": 5
+  },
+  "elapsed_seconds": 1210.6876837050077
+}

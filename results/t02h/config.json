@@ -1,0 +1,11 @@
+{
+  "window": 0.5,
+  "split": "grid8",
+  "rounds": 5,
+  "update_every": 10,
+  "kernel_rank": 3,
+  "dual_threshold": 0,
+  "reliability": "(max−second)/sum，得分先减每试次最小值",
+  "top_fraction": 0.5,
+  "elapsed_seconds": 579.1836282531731
+}

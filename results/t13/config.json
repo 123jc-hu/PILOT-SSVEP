@@ -1,0 +1,20 @@
+{
+  "dataset": "Benchmark（开发集）",
+  "windows": [
+    0.3,
+    0.5,
+    0.7
+  ],
+  "search_ms": [
+    -4,
+    0,
+    4
+  ],
+  "k_comp": 3,
+  "tdca_nk": 8,
+  "tdca_l": 5,
+  "tdca_nh": 5,
+  "generator": "每子带每通道一个跨被试共享冲激响应（岭回归，同 fit_cir）",
+  "band_weights": "k^-1.25+0.25，相关系数线性加权",
+  "elapsed_seconds": 2422.711134070996
+}

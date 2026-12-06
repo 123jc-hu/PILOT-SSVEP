@@ -1,0 +1,62 @@
+{
+  "impedance": {
+    "index0_mean": 261.67489948957234,
+    "index1_mean": 19.631696216808823,
+    "index0_median": 177.337104614375,
+    "index1_median": 17.283543682375,
+    "index0_higher": 101,
+    "paper_dry_wet": [
+      261.74,
+      19.2
+    ]
+  },
+  "raw_sd": {
+    "index0_mean": 194.90642163729004,
+    "index1_mean": 68.15130540683907,
+    "index0_median": 133.23020934238656,
+    "index1_median": 55.29018005960404,
+    "index0_higher": 88,
+    "paper_dry_wet": null
+  },
+  "line50": {
+    "index0_mean": 403489.3502110061,
+    "index1_mean": 925.6142986851966,
+    "index0_median": 5476.185386475614,
+    "index1_median": 94.39288549135094,
+    "index0_higher": 98,
+    "paper_dry_wet": null
+  },
+  "cca_1s": {
+    "index0_mean": 0.46388888888888885,
+    "index1_mean": 0.6747549019607844,
+    "index0_median": 0.4125,
+    "index1_median": 0.7041666666666666,
+    "index0_higher": 12,
+    "paper_dry_wet": [
+      0.497,
+      0.684
+    ]
+  },
+  "fbcca_1s": {
+    "index0_mean": 0.43692810457516346,
+    "index1_mean": 0.6737745098039214,
+    "index0_median": 0.375,
+    "index1_median": 0.7291666666666666,
+    "index0_higher": 9,
+    "paper_dry_wet": [
+      0.53,
+      0.73
+    ]
+  },
+  "fbcca_2s": {
+    "index0_mean": 0.655392156862745,
+    "index1_mean": 0.8393790849673204,
+    "index0_median": 0.7416666666666667,
+    "index1_median": 0.9,
+    "index0_higher": 17,
+    "paper_dry_wet": [
+      0.73,
+      0.86
+    ]
+  }
+}

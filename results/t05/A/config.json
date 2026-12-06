@@ -1,0 +1,61 @@
+{
+  "upstream_commit": "50892d92689ddbfbaa574f88c7e0661414038fc2",
+  "device": "cpu",
+  "workers": 8,
+  "reused": [
+    [
+      "Benchmark",
+      1
+    ]
+  ],
+  "subjects": {
+    "Benchmark": 35,
+    "BETA": 70
+  },
+  "blocks": {
+    "Benchmark": 6,
+    "BETA": 4
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "window_samples": [
+    150,
+    175,
+    200,
+    225,
+    250,
+    275,
+    300,
+    325,
+    350,
+    375
+  ],
+  "delay_samples": {
+    "Benchmark": 30,
+    "BETA": 33
+  },
+  "gaze_shift_seconds": 0.5,
+  "targets": 40,
+  "anchors": {
+    "Benchmark": {
+      "cca": 94.6,
+      "oacca": 158.87
+    },
+    "BETA": {
+      "cca": 85.8,
+      "oacca": 123.91
+    }
+  },
+  "threshold_fraction": 0.1,
+  "predictions": "~/datasets_cache/SSVEP_derived/results/t05/A"
+}

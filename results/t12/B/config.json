@@ -1,0 +1,23 @@
+{
+  "main": 0.5,
+  "curve_windows": [
+    0.3,
+    0.7,
+    1.0
+  ],
+  "datasets": [
+    "Benchmark",
+    "BETA",
+    "UCSD",
+    "Wearable"
+  ],
+  "closed": [
+    "Benchmark",
+    "BETA"
+  ],
+  "transfer_subjects": {},
+  "verdict": {
+    "T1": true,
+    "T2": true
+  }
+}

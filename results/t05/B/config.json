@@ -1,0 +1,57 @@
+{
+  "upstream_oacca_commit": "50892d92689ddbfbaa574f88c7e0661414038fc2",
+  "device": "cpu",
+  "workers": 8,
+  "subjects": {
+    "Benchmark": 35,
+    "BETA": 70
+  },
+  "blocks": {
+    "Benchmark": 6,
+    "BETA": 4
+  },
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "window_samples": 150,
+  "delay_samples": {
+    "Benchmark": 35,
+    "BETA": 33
+  },
+  "targets": 40,
+  "gaze_shift_seconds": 0.5,
+  "n_neig": {
+    "Benchmark": 12,
+    "BETA": 10
+  },
+  "delta": 0.015,
+  "methods": [
+    "oaeca_m",
+    "oacca_simplified",
+    "oacca_original"
+  ],
+  "a2_reference": "oacca_simplified",
+  "a2_threshold_pp": {
+    "Benchmark": 3.85,
+    "BETA": 5.65
+  },
+  "predictions": "~/datasets_cache/SSVEP_derived/results/t05/B",
+  "differences": [
+    "阶段 B 固定 0.6 s，种子 0–9 全试次重排。B03 评估多个窗长，未给出重排种子。",
+    "沿用阶段 A 的梳状陷波、Chebyshev I 参数、滤波前截取范围及逐通道标准化。Benchmark 延迟 35 点，BETA 延迟 33 点。",
+    "OAECA-M 和简化 OACCA 的参考按 B03 式 1 从 1/fs 起，用数据集相位及五次谐波。原作者 OACCA 保留阶段 A 的硬编码相位及零起点。",
+    "B03 引用 msSAME 的邻域优化值，未给出 OAECA 的具体数值。采用该引用作者 eTRCA 示例的 Benchmark 12、BETA 10。沿频率维平移边缘邻域，等距借低频。用逐类充分统计量计算拼接最小二乘。",
+    "MITL 在各模型的 40 类融合得分上逐试次减最小值后算可靠度，全相同时记 0。六项按 B03 式 15 直接相加，子带线性合并。",
+    "先输出再用 MITL 伪标签更新 PSF、OMSCCA、模板及 GSF。冷启动从 CCA 开始，缺失所需模板或滤波器的附加项记 0。类内散度奇异时暂缓该子带 GSF。",
+    "A2 只以 B03 §II-B 的简化 OACCA 为对照。原作者 OACCA 在相同 EEG 与顺序上的结果仅作描述。"
+  ]
+}

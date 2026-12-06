@@ -1,0 +1,9 @@
+# Data and derived arrays are not part of this repository
+*.mat
+*.npy
+*.npz
+*.tar.gz
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

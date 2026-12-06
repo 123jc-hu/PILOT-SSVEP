@@ -1,0 +1,70 @@
+"""正文中尚无检验的比较：学习曲线首末段、伪标签准确率、已见与未见目标的收益、PILOT-OTDCA 与最强现有方法。
+全部为配对双侧 Wilcoxon，未校正；配对按被试编号对齐。
+"""
+
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.t17_two_routes import DATASETS, PREDICTIONS
+from scripts.wp1_summarize import paired, write_csv
+
+
+def by_subject(path, key, value, keep):
+    out = {}
+    for r in csv.DictReader(open(path)):
+        if keep(r):
+            out.setdefault(tuple(r[k] for k in key), {})[int(r["subject"])] = 100 * float(r[value])
+    return out
+
+
+def test(rows, claim, ds, a, b, name_a, name_b):
+    assert a.keys() == b.keys()  # 配对必须是同一组被试
+    s = sorted(a)
+    x, y = np.array([a[i] for i in s]), np.array([b[i] for i in s])
+    rows.append(dict(claim=claim, dataset=ds, a=name_a, b=name_b, n=len(s), mean_a=x.mean(), mean_b=y.mean(),
+                     **paired(x, y)))
+
+
+def main():
+    rows = []
+    # 学习曲线（图 2）：首 40 个试次与 81 号以后，取 T07/T08 的分段结果
+    seg = {**by_subject(ROOT / "results/t07/segments.csv", ("dataset", "variant", "segment"), "acc_unseen", lambda r: True),
+           **by_subject(ROOT / "results/t08/segments.csv", ("dataset", "variant", "segment"), "acc_unseen", lambda r: True)}
+    for ds, late in (("Benchmark", "81-240"), ("BETA", "81-160")):
+        for part in ("1-40", late):
+            test(rows, f"curve {part}", ds, seg[ds, "fuse_prior", part], seg[ds, "oaeca_m", part], "PILOT-OAECA", "OAECA-M")
+            test(rows, f"curve {part}", ds, seg[ds, "oacca_teacher", part], seg[ds, "oacca", part], "OACCA+T", "OACCA")
+    # 伪标签准确率（图 7）与已见/未见目标的收益（图 6f–k），取 T17 的逐试次预测
+    for ds, n in DATASETS.items():
+        lab, gain = {}, {}
+        for s in range(1, n + 1):
+            d = np.load(PREDICTIONS / f"{ds}_S{s}.npz")
+            y, unseen = d["y"], np.isin(d["y"], d["unseen"])
+            for k in ("lab_oacca", "lab_oacca_teacher", "lab_oaeca_m", "lab_oaeca_prior"):
+                lab.setdefault(k, {})[s] = 100 * (d[k] == y).mean()
+            for part, mask in (("unseen", unseen), ("seen", ~unseen)):
+                gain.setdefault(part, {})[s] = 100 * ((d["fuse_prior"] == y)[mask].mean() - (d["oaeca_m"] == y)[mask].mean())
+        test(rows, "pseudo-label accuracy", ds, lab["lab_oacca_teacher"], lab["lab_oacca"], "OACCA+T labels", "OACCA labels")
+        test(rows, "pseudo-label accuracy", ds, lab["lab_oaeca_prior"], lab["lab_oaeca_m"], "OAECA+T labels", "OAECA-M labels")
+        test(rows, "gain unseen vs seen", ds, gain["unseen"], gain["seen"], "gain on unseen", "gain on seen")
+    # PILOT-OTDCA 与每个数据集上最准确的现有方法（表 3）
+    t12 = by_subject(ROOT / "results/t12/B/per_subject.csv", ("dataset", "method"), "acc_unseen",
+                     lambda r: r["window"] == "0.5")
+    t17 = by_subject(ROOT / "results/t17/per_subject.csv", ("dataset", "method"), "acc_unseen", lambda r: True)
+    for ds, best in (("Benchmark", "oaeca_m"), ("BETA", "oaeca_m"), ("UCSD", "oaeca_m"), ("Wearable", "oacca")):
+        a = {s: v / 100 for s, v in t12[ds, "fuse_otdca"].items()}  # T12 已是百分数
+        b = {s: v / 100 for s, v in t17[ds, best].items()}
+        test(rows, "PILOT-OTDCA vs best existing", ds, a, b, "PILOT-OTDCA", best)
+    write_csv(ROOT / "results/paper/extra_tests.csv", list(rows[0]), rows)
+    for r in rows:
+        print(f"{r['claim']:28s} {r['dataset']:10s} {r['a']:15s} {r['mean_a']:6.1f} vs {r['b']:15s} {r['mean_b']:6.1f} "
+              f"d={r['mean_diff']:+6.2f} p={r['p_value']:.2g} {r['wins']}/{r['ties']}/{r['losses']}")
+
+
+if __name__ == "__main__":
+    main()

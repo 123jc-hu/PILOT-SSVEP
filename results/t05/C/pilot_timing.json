@@ -1,0 +1,7 @@
+{
+  "dataset": "Benchmark",
+  "subject": 1,
+  "prediction_seconds": 95.81664753495716,
+  "dataset_load_seconds": 22.15116271097213,
+  "one_fold_fit_seconds": 0.2868118218611926
+}

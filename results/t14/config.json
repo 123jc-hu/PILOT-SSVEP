@@ -1,0 +1,39 @@
+{
+  "datasets": [
+    "BETA",
+    "Wearable",
+    "UCSD"
+  ],
+  "windows": [
+    0.3,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "deltas_ms": [
+    -4,
+    0,
+    4
+  ],
+  "latency": {
+    "BETA": 0.14,
+    "UCSD": 0.135,
+    "Wearable": 0.14
+  },
+  "update_every": 10,
+  "rounds": 5,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "comparators": "T05–T10 已保存的逐试次预测",
+  "elapsed_seconds": 6535.925409320975
+}
