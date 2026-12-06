@@ -49,6 +49,8 @@ SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率�
 | T20 | `t20_group_a.py`、`t20_group_b.py`、`t20_group_c.py` | 用全部目标拟合的先验、速度—准确率曲线；目标使用不均衡、受控标签准确率；超出已见频段的外推、由源被试预测收益 | 第 5.10 节，补充材料 S2、S3、S5 |
 | T21 | `t21_electrode_check.py`、`t21_table3_fill.py` | 可穿戴数据集的电极索引；UCSD 和可穿戴数据集上的免训练方法与 tt-CCA | 补充材料 S1，图 S1，表 3 |
 | E01 | `e01_eldbeta.py` | eldBETA | 表 3，图 2–6，第 5.1–5.7 节 |
+| R02 | `r02_gain_interpolation.py` | pCIR 与相邻已见频率之间的谐波插值比较 | 第 5.2 节，表 4，补充材料 S2 |
+| R03 | `r03_first_presentation.py` | 未见目标首次呈现与之后呈现的准确率；bootstrap 区间 | 第 5.1、5.4 节 |
 | | `paper_timing.py`、`paper_timing_long.py` | 计算开销 | 第 5.11 节，表 8 |
 
 `wp1_feasibility.py`、`wp1_summarize.py`、`t02d_latent_cir.py` 和 `t02e_unlabeled_spatial.py` 中有上述实验调用的函数；这几个脚本自身的实验没有写进论文。
@@ -67,6 +69,8 @@ SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率�
 | 可穿戴数据集（Zhu 等，2021） | https://doi.org/10.6084/m9.figshare.13560281 | `wearable/S001.mat` … `S102.mat` |
 | eldBETA（Liu 等，2022） | https://doi.org/10.6084/m9.figshare.18032669 | `eldbeta/epochs/S1.mat` … `S100.mat`，即各 `S{n}.tar.gz` 中的 epoch 文件 |
 
+UCSD 的试次按窗长分别从 256 Hz 重采样到 250 Hz，只用截至窗末的采样点，任何时窗都不含更晚的数据（`ssvep1/ucsd.py`）。UCSD 的时窗从刺激开始后 135 ms 起，而所有数据集上刺激回归量的时间轴都从 140 ms 起；这 5 ms 的固定偏移对源被试和测试被试相同，由拟合的冲激响应吸收。
+
 可穿戴数据集中，文档标注为湿电极的电极索引实际表现为干电极记录，反之亦然（补充材料第 S1 节）；`ssvep1/wearable.py` 使用更正后的对应关系。
 
 预处理后的数组缓存在 `~/datasets_cache/SSVEP_derived/`。如需使用其他位置，修改 `ssvep1/data.py` 开头的 `RAW` 和 `CACHE`，以及 `ssvep1/ucsd.py`、`ssvep1/wearable.py`、`ssvep1/eldbeta.py` 中的 `RAW`。
@@ -83,7 +87,7 @@ python scripts/paper_table7_significance.py    # 表 7 的显著性标记
 python scripts/paper_extra_tests.py            # 第 5 节中其余的配对检验
 ```
 
-以上脚本只读取 `results/`。表 3 中在线 msCCA、msTRCA、TDCA 的行来自 `results/t12/`，UCSD 和可穿戴数据集上其余的格子来自 `results/t21/`，eldBETA 一列来自 `results/e01/`。
+以上脚本只读取 `results/`，只有 `paper_extra_tests.py` 还需要 T17 和 E01 的逐试次预测。表 3 中在线 msCCA、msTRCA、TDCA 的行来自 `results/t12/`，UCSD 和可穿戴数据集上其余的格子来自 `results/t21/`，eldBETA 一列来自 `results/e01/`。
 
 `scripts/paper_figures.py` 把图 2、4–6、图 8、图 S1 和图 S2 写到 `results/paper/figs/`。其中图 2、5、6、8、S1、S2 只需要 `results/`；单独生成某一张图，例如图 5：
 

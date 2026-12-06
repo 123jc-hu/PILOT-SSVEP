@@ -37,9 +37,7 @@ def load_trials():
 
 def broadband():
     """CCA 用滤波器组之前的宽带信号，与 T05 阶段 C 的口径相同。"""
-    return np.stack([data.preprocess_broadband(ucsd.subject_trials(i)[0], WINDOW, ucsd.LATENCY,
-                                               onset=ucsd.ONSET, notch=ucsd.NOTCH)
-                     for i in range(1, ucsd.N_SUBJECTS + 1)])
+    return np.stack([ucsd.preprocess_broadband(ucsd.subject_trials(i)[0], WINDOW) for i in range(1, ucsd.N_SUBJECTS + 1)])
 
 
 def seen_classes():

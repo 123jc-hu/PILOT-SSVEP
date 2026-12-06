@@ -49,6 +49,8 @@ Code comments and docstrings are in Chinese; function and variable names are in 
 | T20 | `t20_group_a.py`, `t20_group_b.py`, `t20_group_c.py` | Prior fitted on all targets, speed–accuracy curves; imbalanced target use, controlled label accuracy; extrapolation beyond the seen band, prediction from source subjects | Sec. 5.10, Supp. S2, S3, S5 |
 | T21 | `t21_electrode_check.py`, `t21_table3_fill.py` | Electrode index of the wearable dataset; training-free methods and tt-CCA on UCSD and the wearable dataset | Supp. S1, Fig. S1, Table 3 |
 | E01 | `e01_eldbeta.py` | eldBETA | Table 3, Figs. 2–6, Sec. 5.1–5.7 |
+| R02 | `r02_gain_interpolation.py` | pCIR against harmonic interpolation between neighboring seen frequencies | Sec. 5.2, Table 4, Supp. S2 |
+| R03 | `r03_first_presentation.py` | Unseen targets at their first and later presentations; bootstrap intervals | Sec. 5.1, 5.4 |
 | | `paper_timing.py`, `paper_timing_long.py` | Computational cost | Sec. 5.11, Table 8 |
 
 `wp1_feasibility.py`, `wp1_summarize.py`, `t02d_latent_cir.py` and `t02e_unlabeled_spatial.py` hold functions that the experiments above import; their own experiments are not reported in the manuscript.
@@ -67,6 +69,8 @@ All five datasets are public and are not redistributed here. The code expects th
 | Wearable (Zhu et al., 2021) | https://doi.org/10.6084/m9.figshare.13560281 | `wearable/S001.mat` … `S102.mat` |
 | eldBETA (Liu et al., 2022) | https://doi.org/10.6084/m9.figshare.18032669 | `eldbeta/epochs/S1.mat` … `S100.mat`, the epoch files inside `S{n}.tar.gz` |
 
+UCSD trials are resampled from 256 to 250 Hz separately for each window, from the samples up to its end only, so no window contains later data (`ssvep1/ucsd.py`). UCSD windows start 135 ms after stimulus onset, whereas the time axis of the stimulus regressors starts at 140 ms on every dataset; the constant 5 ms offset is the same for source and test subjects and is absorbed by the fitted impulse response.
+
 In the wearable dataset the electrode index documented as wet behaves as the dry recording, and vice versa (Supplementary Section S1); `ssvep1/wearable.py` uses the corrected assignment.
 
 Preprocessed arrays are cached under `~/datasets_cache/SSVEP_derived/`. To use other locations, change `RAW` and `CACHE` at the top of `ssvep1/data.py` and `RAW` in `ssvep1/ucsd.py`, `ssvep1/wearable.py` and `ssvep1/eldbeta.py`.
@@ -83,7 +87,7 @@ python scripts/paper_table7_significance.py    # significance marks of Table 7
 python scripts/paper_extra_tests.py            # further paired tests reported in Section 5
 ```
 
-These read only `results/`. The rows of Table 3 for online msCCA, msTRCA and TDCA come from `results/t12/`, the remaining cells for UCSD and the wearable dataset from `results/t21/`, and the eldBETA column from `results/e01/`.
+These read only `results/`, except `paper_extra_tests.py`, which also needs the per-trial predictions of T17 and E01. The rows of Table 3 for online msCCA, msTRCA and TDCA come from `results/t12/`, the remaining cells for UCSD and the wearable dataset from `results/t21/`, and the eldBETA column from `results/e01/`.
 
 `scripts/paper_figures.py` writes Figs. 2, 4–6, 8, S1 and S2 to `results/paper/figs/`. Figs. 2, 5, 6, 8, S1 and S2 need only `results/`; to draw one of them alone, for example Fig. 5:
 

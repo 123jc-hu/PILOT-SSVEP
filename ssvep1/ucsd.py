@@ -1,7 +1,8 @@
 """UCSD 12 类 JFPM 数据集（Nakanishi 等 2015，PLoS One），10 名被试 × 15 block。
 
 原始数据在 ~/datasets_cache/SSVEP_raw/12JFPM_SSVEP（github.com/mnakanishi/12JFPM_SSVEP，commit 2d4e281），只读。
-先从 256 Hz 重采样到 250 Hz，使项目里所有按 250 Hz 写的代码可以原样使用。
+从 256 Hz 重采样到 250 Hz，使项目里所有按 250 Hz 写的代码可以原样使用。重采样滤波器是双向的，
+所以每个窗长只对决策时刻之前的原始采样做重采样。
 """
 
 from pathlib import Path
@@ -10,10 +11,11 @@ import numpy as np
 from scipy import signal
 from scipy.io import loadmat
 
-from .data import CACHE, FS, filterbank, preprocess_broadband
+from . import data
+from .data import CACHE, FS, filterbank
 
 RAW = Path.home() / "datasets_cache/SSVEP_raw/12JFPM_SSVEP/data"
-UCSD_CACHE = CACHE.parent / "ucsd12_norm5"
+UCSD_CACHE = CACHE.parent / "ucsd12_prefix_norm5"
 N_SUBJECTS = 10
 N_BLOCKS = 15
 RAW_FS = 256
@@ -38,17 +40,23 @@ def class_index():
 
 
 def subject_trials(i):
-    """返回 250 Hz 的 x (180, 8, L)，试次 = block*12 + 类别（频率升序编号），以及 y。"""
+    """返回 256 Hz 的原始 x (180, 8, 1114)，试次 = block*12 + 类别（频率升序编号），以及 y。"""
     eeg = loadmat(RAW / f"s{i}.mat")["eeg"]                     # (12, 8, 1114, 15)
     assert eeg.shape == (12, 8, 1114, N_BLOCKS)
-    x = signal.resample_poly(eeg.astype(np.float64), FS, RAW_FS, axis=2)
-    x = x[np.argsort(class_index())]                           # 按频率升序重排类别
+    x = eeg.astype(np.float64)[np.argsort(class_index())]       # 按频率升序重排类别
     x = x.transpose(3, 0, 1, 2).reshape(N_BLOCKS * 12, 8, -1)
     return x, np.tile(np.arange(12), N_BLOCKS)
 
 
+def preprocess_broadband(x, tw, latency=LATENCY):
+    """x: (..., C, 1114) 256 Hz。边界的对称延拓与 data.preprocess_broadband 的窗内滤波一致。"""
+    n = int(np.ceil((ONSET + latency + tw) * RAW_FS))           # 时刻早于决策时刻的采样数
+    x = signal.resample_poly(x[..., :n], FS, RAW_FS, axis=-1, padtype="symmetric")
+    return data.preprocess_broadband(x, tw, latency, onset=ONSET, notch=NOTCH)
+
+
 def preprocess(x, tw, latency=LATENCY):
-    return filterbank(preprocess_broadband(x, tw, latency, onset=ONSET, notch=NOTCH))
+    return filterbank(preprocess_broadband(x, tw, latency))
 
 
 def cache_path(tw):

@@ -1,6 +1,6 @@
 {
   "device": "cpu",
-  "workers": 16,
+  "workers": 10,
   "omp_num_threads": 1,
   "datasets": [
     "Benchmark",

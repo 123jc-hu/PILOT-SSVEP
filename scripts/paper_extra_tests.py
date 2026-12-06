@@ -65,7 +65,7 @@ def main():
     t12 = by_subject(ROOT / "results/t12/B/per_subject.csv", ("dataset", "method"), "acc_unseen",
                      lambda r: r["window"] == "0.5")
     t17 = by_subject(ROOT / "results/t17/per_subject.csv", ("dataset", "method"), "acc_unseen", lambda r: True)
-    for ds, best in (("Benchmark", "oaeca_m"), ("BETA", "oaeca_m"), ("UCSD", "oaeca_m"), ("Wearable", "oacca")):
+    for ds, best in (("Benchmark", "oaeca_m"), ("BETA", "oaeca_m"), ("UCSD", "oacca"), ("Wearable", "oacca")):
         a = {s: v / 100 for s, v in t12[ds, "fuse_otdca"].items()}  # T12 已是百分数
         b = {s: v / 100 for s, v in t17[ds, best].items()}
         test(rows, "PILOT-OTDCA vs best existing", ds, a, b, "PILOT-OTDCA", best)

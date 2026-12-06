@@ -15,7 +15,7 @@ from scripts import t11_dynamic_stopping as t11
 from scripts.t06_ucsd import itr
 from scripts.wp1_summarize import paired
 
-PRED = Path.home() / "datasets_cache/SSVEP_derived/results/t11"
+PRED = t11.PREDICTIONS
 SUBJECTS = {"Benchmark": 35, "BETA": 70}
 UNSEEN = np.arange(16, 24)
 

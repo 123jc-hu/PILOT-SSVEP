@@ -1,6 +1,6 @@
 {
   "device": "cpu",
-  "workers": 18,
+  "workers": 10,
   "omp_num_threads": 1,
   "windows": [
     0.3,
