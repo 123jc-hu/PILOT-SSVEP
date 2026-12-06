@@ -3,7 +3,7 @@
 图与证据：
   learning_curves       在线学习曲线（4 个数据集，均值 ± 被试间标准误）——先验老师让适应更早起效
   subject_scatter       逐被试：OAECA + 老师 对 OAECA-M（4 个数据集）——提升是否普遍
-  prior_quality_vs_gain 先验质量与老师收益（5 个条件 × 2 个宿主）——机制与适用边界
+  prior_quality_vs_gain 先验质量与老师收益（6 个条件 × 2 个宿主）——机制与适用边界
   window_curves         窗长曲线：未见准确率与 ITR（4 个数据集）——短窗优势、长窗持平
   latency_sensitivity   测试时延迟错配的敏感性——相位锁定先验的边界
 """
@@ -131,6 +131,9 @@ def prior_quality_points():
         f = lambda r, el=el: r["electrode"] == el
         pts[name] = (mean_of(t09, f, "cir") - mean_of(t09, f, "fbcca"), mean_of(t09, f, "oacca_teacher") - mean_of(t09, f, "oacca"),
                      mean_of(t09, f, "oaeca_prior") - mean_of(t09, f, "oaeca_m"))
+    e01 = [r for r in rows(ROOT / "results/e01/per_subject.csv") if r["window"] == "0.5"]   # E01 的准确率已是百分数
+    me = lambda m: np.mean([float(r["acc_unseen"]) for r in e01 if r["method"] == m])
+    pts["eldBETA"] = (me("cir") - me("fbcca"), me("oacca_teacher") - me("oacca"), me("oaeca_prior") - me("oaeca_m"))
     return pts
 
 
@@ -144,9 +147,11 @@ def fig_prior_quality():
         for g, color, marker in ((g1, BLUE, "o"), (g2, AQUA, "s")):
             ax.plot(x, g, marker, ms=5.5, color=color, mfc="white" if hollow else color, mec=color if hollow else "white",
                     mew=1.1 if hollow else 0.8, zorder=4)
-        offset = {"UCSD": (-30, -14), "Wearable, dry": (7, -4)}.get(name, (3, 5))
+        offset, ha, va = {"UCSD": ((-30, -14), "left", "bottom"), "Wearable, dry": ((7, -4), "left", "center"),
+                          "Wearable, wet": ((7, 0), "left", "center"),
+                          "eldBETA": ((0, 7), "center", "bottom")}.get(name, ((3, 5), "left", "bottom"))
         ax.annotate(name, (x, max(g1, g2) if name != "Wearable, dry" else g2),
-                    textcoords="offset points", xytext=offset, fontsize=6.3, color=INK2, va="center" if hollow else "bottom")
+                    textcoords="offset points", xytext=offset, fontsize=6.3, color=INK2, ha=ha, va=va)
     ax.plot([], [], "o", ms=5, color=BLUE, mec="white", label="OACCA host")
     ax.plot([], [], "s", ms=5, color=AQUA, mec="white", label="OAECA host")
     ax.set_xlim(-17, 30), ax.set_ylim(-9.5, 29)

@@ -40,7 +40,7 @@ SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率�
 | T07、T08 | `t07_prior_oaeca.py`、`t08_teacher_oacca.py` | OAECA-M 和 OACCA 中的教师 | 表 3，图 2、3、5 |
 | T09 | `t09_wearable.py` | 可穿戴数据集，湿电极和干电极 | 表 3，图 2、3、5 |
 | T10 | `t10_window_curve.py` | 窗长 0.3–1.0 s 与 ITR | 第 5.3 节，图 4 |
-| T11、T15 | `t11_dynamic_stopping.py`、`t15_wearable_stopping.py` | 因果动态停止 | 第 5.10 节，表 7，图 S3 |
+| T11、T15 | `t11_dynamic_stopping.py`、`t11_seen_theta.py`、`t15_wearable_stopping.py` | 因果动态停止；只用已见目标选阈值（`results/t11/seen_theta.md`） | 第 4.2、5.10 节，表 7，图 S3 |
 | T12 | `t12_stage_a.py`、`t12_stage_b.py` | 在线 msCCA、msTRCA、TDCA 在原协议和本文协议下的结果；在线 TDCA 中的教师 | 第 4.3 节，表 3 |
 | T13 | `t13_prior_upgrade.py` | 容量更大的零校准先验 | 表 4 |
 | T14 | `t14_teacher_search.py` | 教师中的逐试次延迟搜索 | 表 4，补充材料 S4 |

@@ -40,7 +40,7 @@ Code comments and docstrings are in Chinese; function and variable names are in 
 | T07, T08 | `t07_prior_oaeca.py`, `t08_teacher_oacca.py` | Teacher inside OAECA-M and OACCA | Table 3, Figs. 2, 3, 5 |
 | T09 | `t09_wearable.py` | Wearable dataset, wet and dry recordings | Table 3, Figs. 2, 3, 5 |
 | T10 | `t10_window_curve.py` | Window lengths 0.3–1.0 s and ITR | Sec. 5.3, Fig. 4 |
-| T11, T15 | `t11_dynamic_stopping.py`, `t15_wearable_stopping.py` | Causal dynamic stopping | Sec. 5.10, Table 7, Fig. S3 |
+| T11, T15 | `t11_dynamic_stopping.py`, `t11_seen_theta.py`, `t15_wearable_stopping.py` | Causal dynamic stopping; thresholds chosen on seen targets only (`results/t11/seen_theta.md`) | Sec. 4.2, 5.10, Table 7, Fig. S3 |
 | T12 | `t12_stage_a.py`, `t12_stage_b.py` | Online msCCA, msTRCA and TDCA under the original protocol and in our protocol; teacher inside online TDCA | Sec. 4.3, Table 3 |
 | T13 | `t13_prior_upgrade.py` | Higher-capacity zero-calibration priors | Table 4 |
 | T14 | `t14_teacher_search.py` | Per-trial latency search in the teacher | Table 4, Supp. S4 |
