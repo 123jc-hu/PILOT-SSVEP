@@ -49,7 +49,6 @@ SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率�
 | T20 | `t20_group_a.py`、`t20_group_b.py`、`t20_group_c.py` | 用全部目标拟合的先验、速度—准确率曲线；目标使用不均衡、受控标签准确率；超出已见频段的外推、由源被试预测收益 | 第 5.10 节，补充材料 S2、S3、S5 |
 | T21 | `t21_electrode_check.py`、`t21_table3_fill.py` | 可穿戴数据集的电极索引；UCSD 和可穿戴数据集上的免训练方法与 tt-CCA | 补充材料 S1，图 S1，表 3 |
 | E01 | `e01_eldbeta.py` | eldBETA | 表 3，图 2–6，第 5.1–5.7 节 |
-| R02 | `r02_gain_interpolation.py` | pCIR 与相邻已见频率之间的谐波插值比较 | 论文未报告 |
 | R03 | `r03_first_presentation.py` | 未见目标首次呈现与之后呈现的准确率；bootstrap 区间 | 第 5.1、5.4 节 |
 | | `paper_timing.py`、`paper_timing_long.py` | 计算开销 | 第 5.11 节，表 8 |
 
