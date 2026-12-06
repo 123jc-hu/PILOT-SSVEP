@@ -49,7 +49,7 @@ Code comments and docstrings are in Chinese; function and variable names are in 
 | T20 | `t20_group_a.py`, `t20_group_b.py`, `t20_group_c.py` | Prior fitted on all targets, speed–accuracy curves; imbalanced target use, controlled label accuracy; extrapolation beyond the seen band, prediction from source subjects | Sec. 5.10, Supp. S2, S3, S5 |
 | T21 | `t21_electrode_check.py`, `t21_table3_fill.py` | Electrode index of the wearable dataset; training-free methods and tt-CCA on UCSD and the wearable dataset | Supp. S1, Fig. S1, Table 3 |
 | E01 | `e01_eldbeta.py` | eldBETA | Table 3, Figs. 2–6, Sec. 5.1–5.7 |
-| R02 | `r02_gain_interpolation.py` | pCIR against harmonic interpolation between neighboring seen frequencies | Sec. 5.2, Table 4, Supp. S2 |
+| R02 | `r02_gain_interpolation.py` | pCIR against harmonic interpolation between neighboring seen frequencies | Not reported in the manuscript |
 | R03 | `r03_first_presentation.py` | Unseen targets at their first and later presentations; bootstrap intervals | Sec. 5.1, 5.4 |
 | | `paper_timing.py`, `paper_timing_long.py` | Computational cost | Sec. 5.11, Table 8 |
 
