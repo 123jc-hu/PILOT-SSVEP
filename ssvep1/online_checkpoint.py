@@ -5,8 +5,9 @@ from typing import NamedTuple
 import numpy as np
 
 from scripts import t02h_reliable_pseudolabel as t02h
+from scripts.t02f_online_tta import ROUNDS, class_means
 from scripts.t07_prior_oaeca import zscore
-from . import oacca, oaeca
+from . import data as common, oacca, oaeca, online_ls
 from .cir import _design, cir_scores
 from .fbcca import fbcca_scores
 
@@ -17,18 +18,25 @@ class CheckpointData(NamedTuple):
     freqs: np.ndarray
     phases: np.ndarray
     prior: tuple
-    design: np.ndarray
+    response: np.ndarray    # 先验核对每个目标的响应 (目标, 子带, 采样点)
+    deviation: list         # 每个子带：核偏差基对每个目标的响应 (目标, 采样点, 秩)
     fbcca: np.ndarray
     cir: np.ndarray
     oacca: oacca.OACCATrials
     oaeca: oaeca.OAECATrials
+    tdca_r1: np.ndarray
+    key: tuple
 
 
-def prepare(window, x, freqs, phases, prior, neighbors):
-    w, r, _ = prior
-    return CheckpointData(window, x, freqs, phases, prior, _design(freqs, phases, x.shape[-1]),
+def prepare(window, x, freqs, phases, prior, neighbors, key=(0, 0)):
+    """key：在线 TDCA 随机数种子中的 (数据集, 被试)，同 T12-B、E01。"""
+    w, r, basis = prior
+    design, shape = _design(freqs, phases, x.shape[-1]), (len(freqs), x.shape[-1], -1)
+    return CheckpointData(window, x, freqs, phases, prior, (design @ r.T).reshape(shape).transpose(0, 2, 1),
+                          [(design @ u.T).reshape(shape) for u in basis],
                           fbcca_scores(x.astype(np.float64), freqs), cir_scores(x, w, r, freqs, phases),
-                          oacca.prepare_trials(x, freqs, phases), oaeca.prepare_trials(x, freqs, phases, neighbors))
+                          oacca.prepare_trials(x, freqs, phases), oaeca.prepare_trials(x, freqs, phases, neighbors),
+                          tdca_r1(x, freqs, phases), key)
 
 
 class OACCA:
@@ -114,38 +122,152 @@ class OAECA:
                                                         self.xx, self.sum_yx)
 
 
+class TDCABand(online_ls.OnlineTDCA):
+    """online_ls.OnlineTDCA 的批量写法（单个子带）：打分对类别向量化，r1 由外部按试次预先算好。"""
+
+    def __init__(self, freqs, phases, fs, ch, n, rng):
+        super().__init__(freqs, phases, fs, ch, n, rng)
+        self.h = np.stack(self.com_h)
+        self.h_ext = np.stack([h[:, r:] for h, r in zip(self.com_h_ext, self.remove)])
+        self.q = np.stack(self.qref)
+        self.xx = np.zeros((self.S, ch, ch))
+        self.xh = np.zeros((self.S, ch, self.h.shape[1]))
+        self.hh = self.h @ self.h.transpose(0, 2, 1)
+        self.present = np.zeros(self.S, bool)
+
+    def extend(self, top):
+        """ext 的批量形式，输入已乘空间滤波器。"""
+        return np.concatenate([top, self.ref @ (self.ref.transpose(0, 2, 1) @ top) / (self.n / 2)], 1)
+
+    def update(self, X, s):
+        super().update(X, s)
+        self.template = None
+
+    def update_ir(self):
+        s = self.changed
+        self.present[s] = self.raw_sum[s].sum() != 0
+        self.xx[s] = self.raw_sum[s].T @ self.raw_sum[s]
+        self.xh[s] = self.raw_sum[s].T @ self.h[s].T
+        A, B, G = (m[self.present].sum(0) for m in (self.xx, self.xh, self.hh))
+        ir, self.w_com = online_ls.cal_ir(A, B, G, self.rng)
+        self.gen = (B @ np.linalg.pinv(G) @ self.h_ext).transpose(0, 2, 1)
+        self.gen_template = ir @ self.h_ext
+
+    def features(self, X):
+        """返回 (r3, r4, r5, r6)，定义同 OnlineTDCA.eval。"""
+        r3, r4, r5, r6 = np.zeros((4, self.S))
+        if self.W is not None:
+            W = self.W[:, :self.n_comp]
+            if self.template is None:
+                top = np.zeros((self.S, self.n, W.shape[1]))
+                for i in range(self.d + 1):
+                    top[:, :self.n - i] += self.gen[:, i:] @ W[i * self.ch:(i + 1) * self.ch]
+                t = (self.omega_x @ W + self.extend(top)).reshape(self.S, -1)
+                self.template = t - t.mean(1, keepdims=True)
+            xdw = self.delay(X) @ W
+            x = self.extend(np.broadcast_to(xdw, (self.S, *xdw.shape))).reshape(self.S, -1)
+            r3 = _corr(x - x.mean(1, keepdims=True), self.template)
+            if np.isnan(r3).any():  # 作者代码遇到 NaN 时把整个 r3 清零，再继续填后面的类别
+                r3[:np.flatnonzero(np.isnan(r3))[-1] + 1] = 0
+            # xdw 与其在参考子空间上的投影的典型相关，等于 xdw 与参考信号的典型相关
+            r4 = _canon(online_ls._orth(xdw), self.q)
+        if self.w_com is not None and not np.all(np.isnan(self.w_com)):
+            xw = X @ self.w_com
+            g = self.gen_template - self.gen_template.mean(1, keepdims=True)
+            r5 = _corr((xw - xw.mean())[None], g)
+            r6 = _canon(online_ls._orth(xw[:, None]), self.q)
+        return r3, r4, r5, r6
+
+
+def _corr(a, b):
+    den = np.sqrt((a * a).sum(1) * (b * b).sum(1))
+    return np.where(den == 0, np.nan, (a * b).sum(1) / np.where(den == 0, 1, den))
+
+
+def _canon(qx, q):
+    return np.minimum(np.linalg.svd(qx.T @ q, compute_uv=False)[:, 0], 1.0) if qx.shape[1] else np.zeros(len(q))
+
+
+def tdca_r1(x, freqs, phases):
+    """在线 TDCA 的 CCA 特征 (试次, 子带, 类别)，与在线状态无关，只算一次。"""
+    q = np.stack([online_ls._orth(r) for r in online_ls.ref_signals(freqs, phases, common.FS, x.shape[-1])])
+    return np.array([[_canon(online_ls._orth(b.T), q) for b in trial] for trial in x])
+
+
+class OTDCA:
+    """在线 TDCA，逐试次等价于 online_ls.run_stream；一个随机数流依次供五个子带使用，与其相同。"""
+
+    def __init__(self, data, rng):
+        self.x, self.r1 = data.x, data.tdca_r1
+        bands, channels, n = data.x.shape[1:]
+        self.bands = [TDCABand(data.freqs, data.phases, common.FS, channels, n, rng) for _ in range(bands)]
+        self.weights = np.arange(1, bands + 1) ** -1.25 + 0.25
+
+    def score(self, index, teacher=None):
+        feats = [online_ls.sq(self.r1[index, k]) + sum(map(online_ls.sq, b.features(self.x[index, k].T)))
+                 for k, b in enumerate(self.bands)]
+        scores = self.weights @ np.stack(feats)
+        return scores, int(scores.argmax()) if teacher is None else int(teacher)
+
+    def add(self, index, label):
+        for k, b in enumerate(self.bands):
+            b.changed = label
+            b.update(self.x[index, k].T, label)
+
+
 class OnDual:
+    """教师 pCIR-OA。等价于 t02h.adapt(mode="dual")：核写成 r0 + a·U，设计矩阵与 r0、U 的乘积每个检查点只算一次。"""
+
     def __init__(self, data):
         self.data = data
         self.n_fit = 0
         self.weights = np.arange(1, len(data.prior[0]) + 1) ** -1.25 + 0.25
-        self.set_model(*data.prior[:2])
+        self.set_model(data.prior[0], data.response)
 
-    def set_model(self, w, r):
-        d = self.data
-        self.w = w
-        templates = (d.design @ r.T).reshape(len(d.freqs), d.x.shape[-1], len(w)).transpose(0, 2, 1)
-        templates -= templates.mean(-1, keepdims=True)
-        templates /= np.linalg.norm(templates, axis=-1, keepdims=True) + 1e-6
-        self.templates = templates
+    def set_model(self, w, response):
+        self.w, self.templates = w, _unit_norm(response)
+
+    def scores(self, x):
+        eeg = _unit_norm((self.w[:, None] @ x)[..., 0, :])
+        return np.einsum("nkf,k->nf", (self.templates.transpose(1, 0, 2) @ eeg.transpose(1, 2, 0)).transpose(2, 0, 1),
+                         self.weights)
 
     def refresh(self, history):
         d = self.data
-        count = len(history)
-        if count != self.n_fit:
-            self.set_model(*t02h.adapt(d.x[history], d.fbcca[history], *d.prior, d.freqs, d.phases, "dual"))
-            self.n_fit = count
+        if len(history) == self.n_fit:
+            return
+        self.n_fit = len(history)
+        x, fb = d.x[history], d.fbcca[history]
+        self.set_model(d.prior[0], d.response)
+        response = d.response
+        for _ in range(ROUNDS):
+            sc = self.scores(x)
+            pred = np.where(t02h.reliability(sc) < t02h.reliability(fb), fb.argmax(1), sc.argmax(1))
+            classes, means = class_means(x, pred)
+            cross = (means @ response[classes][..., None]).sum(0)
+            cov = (means @ means.swapaxes(-1, -2)).sum(0)
+            cov += (1e-6 * cov.diagonal(axis1=-2, axis2=-1).mean(-1))[:, None, None] * np.eye(cov.shape[-1])
+            w = np.linalg.solve(cov, cross)[..., 0]
+            w /= np.linalg.norm(w, axis=-1, keepdims=True)
+            residual = (w[:, None] @ means)[..., 0, :] - d.response[classes]
+            response = d.response.copy()
+            for k, u in enumerate(d.deviation):
+                a = np.linalg.lstsq(u[classes].reshape(-1, u.shape[-1]), residual[:, k].ravel(), rcond=None)[0]
+                response[:, k] += u @ a
+            self.set_model(w, response)
 
     def score(self, index):
-        d = self.data
-        eeg = np.einsum("kct,kc->kt", d.x[index], self.w)
-        eeg -= eeg.mean(-1, keepdims=True)
-        eeg /= np.linalg.norm(eeg, axis=-1, keepdims=True) + 1e-6
-        return np.einsum("kt,fkt,k->f", eeg, self.templates, self.weights)
+        return self.scores(self.data.x[index][None])[0]
+
+
+def _unit_norm(a):
+    a = a - a.mean(-1, keepdims=True)
+    return a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-6)
 
 
 class OnlineCheckpoint:
-    def __init__(self, data, method):
+    def __init__(self, data, method, seed=0):
+        """seed：呈现顺序的编号，只用于在线 TDCA 的随机初始化。"""
         self.data = data
         self.method = method
         self.history = []
@@ -155,7 +277,10 @@ class OnlineCheckpoint:
             self.host = OACCA(data.oacca)
         elif method in ("oaeca_m", "oaeca_prior", "fuse_prior"):
             self.host = OAECA(data.oaeca)
-        if method in ("on_dual", "oacca_teacher", "fuse_teacher", "oaeca_prior", "fuse_prior"):
+        elif method in ("otdca", "otdca_teacher", "fuse_otdca"):
+            stream_id = 0 if method == "otdca" else 10
+            self.host = OTDCA(data, np.random.default_rng([*data.key, seed, round(data.window * 10), stream_id]))
+        if method in ("on_dual", "oacca_teacher", "fuse_teacher", "oaeca_prior", "fuse_prior", "otdca_teacher", "fuse_otdca"):
             self.dual = OnDual(data)
 
     def score(self, index):
@@ -167,13 +292,13 @@ class OnlineCheckpoint:
         dual = self.dual.score(index) if self.dual is not None else None
         if method == "on_dual":
             return dual, None
-        if method in ("oacca_teacher", "fuse_teacher"):
+        if method in ("oacca_teacher", "fuse_teacher", "otdca_teacher", "fuse_otdca"):
             scores, update = self.host.score(index, teacher=dual.argmax())
         elif method in ("oaeca_prior", "fuse_prior"):
             scores, update = self.host.score(index, baseline=dual)
         else:
             scores, update = self.host.score(index)
-        if method in ("fuse_teacher", "fuse_prior"):
+        if method in ("fuse_teacher", "fuse_prior", "fuse_otdca"):
             scores = (zscore(dual[None]) + zscore(scores[None]))[0]
         return scores, update
 

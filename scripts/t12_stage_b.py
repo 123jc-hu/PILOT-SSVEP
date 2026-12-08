@@ -156,8 +156,9 @@ def cssft_filters(z_mean, f, classes, n_harm=5):
     return wz, wy, refs
 
 
-def cssft_scores(x, f, seen, filters):
-    """E05 式 12–15（FBCCA 版，40 类数据集用 sign·p² 融合）。未见类没有迁移滤波器，迁移项记为 0。"""
+def cssft_scores(x, f, seen, filters, squared=True):
+    """E05 式 12–15（FBCCA 版）。式 15 对 Benchmark 用 sign·p² 之和，对 UCSD 直接相加（squared=False，R04）。
+    未见类没有迁移滤波器，迁移项记为 0。"""
     wz, wy, refs = filters
     fb = fbcca_scores(x.astype(np.float64), f)          # p'X
     pz = np.zeros_like(fb)
@@ -168,7 +169,7 @@ def cssft_scores(x, f, seen, filters):
             a = a - a.mean(1, keepdims=True)
             b = b - b.mean()
             pz[:, c] += FB[k] * (a @ b) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b))
-    return np.sign(pz) * pz ** 2 + np.sign(fb) * fb ** 2
+    return np.sign(pz) * pz ** 2 + np.sign(fb) * fb ** 2 if squared else pz + fb
 
 
 def class_means(xs, y, seen, blocks):
@@ -179,16 +180,16 @@ def class_means(xs, y, seen, blocks):
     return m
 
 
-def cssft_transfer_subject(cds, train):
+def cssft_transfer_subject(cds, train, squared=True):
     """E05 §2.4(a)：源被试中 FBCCA 已见目标准确率最高的 5 名，各自作迁移被试评估其余源被试，取最优者。只用已见目标。"""
-    seen, y, blocks = cds.seen, cds.labels, c5.BLOCKS[cds.name]
+    seen, y, blocks = cds.seen, cds.labels, len(cds.labels) // len(cds.freqs)
     keep = np.isin(y, seen)
     acc = [(fbcca_scores(cds.bands[s][keep].astype(np.float64), cds.freqs).argmax(1) == y[keep]).mean() for s in train]
     candidates = [train[i] for i in np.argsort(acc)[::-1][:5]]
     best, best_acc = None, -1
     for cand in candidates:
         filt = cssft_filters(class_means(cds.bands[cand], y, seen, blocks), cds.freqs, seen)
-        a = np.mean([(cssft_scores(cds.bands[s][keep], cds.freqs, seen, filt).argmax(1) == y[keep]).mean()
+        a = np.mean([(cssft_scores(cds.bands[s][keep], cds.freqs, seen, filt, squared).argmax(1) == y[keep]).mean()
                      for s in train if s != cand])
         if a > best_acc:
             best, best_acc = cand, a

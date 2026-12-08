@@ -67,7 +67,7 @@ def main():
         lines.append(f"- {name}：{a.mean():.1f} vs {b.mean():.1f} bits/min，差 {st['mean_diff']:+.2f}，"
                      f"p = {st['p_value']:.2g}，{st['wins']}/{st['ties']}/{st['losses']}")
     out = ROOT / "results/t11/seen_theta.md"
-    lines += ["", "结论：四种方法在两个数据集上选到的 θ 与原 T11 相同，表 7 的结果不变。"]
+    lines += ["", "结论：四种方法在两个数据集上选到的 θ 与原 T11 相同，表 6 的结果不变。"]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

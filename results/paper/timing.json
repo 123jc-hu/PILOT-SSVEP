@@ -3,9 +3,9 @@
     "cpu": "13th Gen Intel(R) Core(TM) i7-13700KF",
     "threads": 1,
     "load_average": [
-      1.767578125,
-      6.61669921875,
-      9.146484375
+      1.4306640625,
+      2.484375,
+      4.51025390625
     ],
     "window": 0.5,
     "dataset": "Benchmark",
@@ -15,39 +15,46 @@
   },
   "rows": {
     "prior_fit_offline": {
-      "seconds": 0.2682107770233415,
+      "seconds": 0.26496659801341593,
       "note": "离线，每折一次：fit_cir + 3 维核偏差基（31 名训练被试）"
     },
     "fbcca": {
-      "ms_per_trial": 2.7037620417104336
+      "ms_per_trial": 2.6406074458160824
     },
     "cir": {
-      "ms_per_trial": 0.04043091248604469
+      "ms_per_trial": 0.04070239168261954
     },
     "on_dual": {
-      "ms_per_trial": 15.207757937484226,
+      "ms_per_trial": 14.980502629259718,
       "note": "含 FBCCA 得分和每 10 个试次一次的适应（摊到每个试次）"
     },
     "on_dual_update_120": {
-      "ms_per_update": 136.31325599271804,
+      "ms_per_update": 135.37892801105045,
       "note": "缓冲区 120 个试次时，一次适应（5 轮伪标签迭代）"
     },
     "on_dual_update_230": {
-      "ms_per_update": 147.79151300899684,
+      "ms_per_update": 149.14708500145935,
       "note": "缓冲区 230 个试次时，一次适应（5 轮伪标签迭代）"
     },
     "oacca": {
-      "ms_per_trial": 2.124461054093748
+      "ms_per_trial": 2.128353541653875
     },
     "oacca_teacher": {
-      "ms_per_trial": 17.349710154182198,
+      "ms_per_trial": 17.129461837612325,
       "note": "含老师 on_dual 的开销"
     },
     "oaeca_m": {
-      "ms_per_trial": 5.67826592499235
+      "ms_per_trial": 5.484588575078912
     },
     "fuse_prior": {
-      "ms_per_trial": 20.736669283360243,
+      "ms_per_trial": 20.527390795905376,
+      "note": "含老师 on_dual 的开销；融合本身可忽略"
+    },
+    "otdca": {
+      "ms_per_trial": 48.8411336208325
+    },
+    "fuse_otdca": {
+      "ms_per_trial": 64.23688937090142,
       "note": "含老师 on_dual 的开销；融合本身可忽略"
     }
   }

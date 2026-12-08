@@ -19,9 +19,11 @@ from scripts import t07_prior_oaeca as t07
 from scripts.t02d_latent_cir import lowrank_basis, ridge_factor, seen_means
 from scripts.t02f_online_tta import presentation_order
 from scripts.t05_stage_b import NEIGHBORS
+from scripts.t12_stage_b import FB
 from ssvep1 import data, oacca, oaeca
 from ssvep1.cir import _design, cir_scores, fit_cir
 from ssvep1.fbcca import fbcca_scores
+from ssvep1.online_ls import run_stream
 
 OUT = ROOT / "results/paper"
 REPEATS = 3
@@ -74,6 +76,11 @@ def main():
     rows["fuse_prior"] = dict(ms_per_trial=1000 * timed(lambda: (oaeca.prepare_trials(xs, f, p, NEIGHBORS["Benchmark"]),
                                                                  oaeca.score_stream(oe, order, baseline=dual)))[0] / n
                               + rows["on_dual"]["ms_per_trial"], note="含老师 on_dual 的开销；融合本身可忽略")
+    stream = np.ascontiguousarray(xs.transpose(0, 1, 3, 2))
+    tdca = lambda labels: run_stream("otdca", stream, None, f, p, data.FS, FB, np.random.default_rng(0), teacher=labels)
+    rows["otdca"] = dict(ms_per_trial=1000 * timed(lambda: tdca(None))[0] / n)
+    rows["fuse_otdca"] = dict(ms_per_trial=1000 * timed(lambda: tdca(teacher))[0] / n + rows["on_dual"]["ms_per_trial"],
+                              note="含老师 on_dual 的开销；融合本身可忽略")
     cpu = next(l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name"))
     meta = dict(cpu=cpu, threads=1, load_average=os.getloadavg(), window=0.5, dataset="Benchmark",
                 trials=n, repeats=REPEATS, subject=test[0] + 1)

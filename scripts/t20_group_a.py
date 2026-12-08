@@ -1,6 +1,6 @@
-"""T20 A 组：已见/未见分列（A1）、全频率先验上界（A2）、先验与 FBCCA 择标的记录（A3）、速度—准确率曲线（A4）。
+"""T20 A 组：已见/未见分列（A1）、全频率先验上界（A2）、先验与 FBCCA 择标的记录（A3）。速度—准确率曲线（A4）改由 paper_stopping.py 生成。
 
-任务说明 docs/tasks/T20_review2_analyses.md。0.5 s，协议同 T10。A1、A4 只读已保存结果；A2、A3 需要回放。
+任务说明 docs/tasks/T20_review2_analyses.md。0.5 s，协议同 T10。A1 只读已保存结果；A2、A3 需要回放。
 """
 
 import argparse
@@ -16,10 +16,7 @@ sys.path.insert(0, str(ROOT))
 from scripts import t02h_reliable_pseudolabel as t02h
 from scripts import t07_prior_oaeca as t07
 from scripts import t10_window_curve as t10
-from scripts import t11_dynamic_stopping as t11
 from scripts.t02d_latent_cir import lowrank_basis, ridge_factor, seen_means
-from scripts.paper_style import AQUA, DOUBLE, INK2, METHOD, ORANGE, REF, plt, save, title
-from scripts.t06_ucsd import itr
 from scripts.wp1_summarize import paired, write_csv
 from ssvep1 import data, oaeca
 from ssvep1.cir import _design, cir_scores, fit_cir
@@ -110,42 +107,6 @@ def a1_seen_unseen():
     return rows
 
 
-def a4_speed_accuracy():
-    from scripts import t15_wearable_stopping as t15  # UCSD、Wearable 的动态停止结果来自 T15
-
-    fig, axes = plt.subplots(2, 2, figsize=(DOUBLE, 5.0))
-    for ax, name in zip(axes.flat, DATASETS):
-        n_targets, levels = (40, (100, 150, 200)) if name in ("Benchmark", "BETA") else (12, (50, 100, 150))
-        methods = t11.METHODS if n_targets == 40 else t15.METHODS
-        stop_grid = np.linspace(0.75, 1.55, 60)
-        for b in levels:  # ITR 等值线（bits/min）：给定选择时间（停止时间 + 0.5 s）下达到该 ITR 所需的准确率
-            accs = np.linspace(0.05, 1, 2000)
-            need = np.array([accs[np.argmin(np.abs(itr(accs, n_targets, t) - b))] for t in stop_grid])
-            ok = need < 0.995
-            ax.plot(stop_grid[ok] - 0.5, 100 * need[ok], color=REF, lw=0.5, ls=(0, (2, 2)))
-            ax.text(stop_grid[ok][-1] - 0.5 + 0.01, 100 * need[ok][-1], f"{b} bits/min", fontsize=5.3, color=INK2, va="center")
-        for m in ("fbcca", "cir", "oaeca_m", "fuse_prior"):
-            stops, accs = [], []
-            for ti in range(len(t11.THETA)):
-                st, ac = [], []
-                for s in range(1, t10.SUBJECTS[name] + 1):
-                    d = np.load(data.CACHE.parent / f"results/t11/{name}/S{s}.npz" if n_targets == 40
-                                else t15.prediction_path(name, s))
-                    mi = methods.index(m)
-                    st.append(d["stopped_at"][mi, ti].mean())
-                    ac.append((d["prediction"][mi, ti] == d["y"]).mean())
-                stops.append(np.mean(st)), accs.append(100 * np.mean(ac))
-            label, color, ls = METHOD[m]
-            ax.plot(stops, accs, color=color, ls=ls, marker="o", ms=2.5, lw=1.2, label=label)
-        ax.set_xlabel("Mean stopping time (s)")
-        ax.set_ylabel("All-target accuracy (%)")
-        ax.set_xlim(0.28, 1.02)
-        title(ax, "abcd"[DATASETS.index(name)], "Wearable (wet)" if name == "Wearable" else name)
-    axes[0, 0].legend(fontsize=6, frameon=False, loc="lower right")
-    fig.tight_layout()
-    save(fig, "speed_accuracy")
-
-
 def summarize():
     RESULTS.mkdir(parents=True, exist_ok=True)
     rows = a1_seen_unseen()
@@ -190,7 +151,6 @@ def summarize():
                 lines.append(f"| {name} | {lo}–{hi - 1} | {100 * fbm[m].mean():.1f} | {100 * cor[m & ~fbm].mean():.1f} | "
                              f"{100 * cor[m & fbm].mean():.1f} |")
     (RESULTS / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    a4_speed_accuracy()
     print("\n".join(lines), flush=True)
 
 

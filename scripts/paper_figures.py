@@ -3,7 +3,7 @@
 图与证据：
   learning_curves       在线学习曲线（5 个数据集，均值 ± 被试间标准误）——先验老师让适应更早起效
   subject_scatter       逐被试：OAECA + 老师 对 OAECA-M（5 个数据集）——提升是否普遍
-  prior_quality_vs_gain 先验质量与老师收益（6 个条件 × 2 个宿主）——机制与适用边界
+  prior_quality_vs_gain 先验质量与老师收益（5 个数据集 × 3 个宿主）——机制与适用边界
   window_curves         窗长曲线：未见准确率与 ITR（5 个数据集）——短窗优势、长窗持平
   latency_sensitivity   测试时延迟错配的敏感性——相位锁定先验的边界
 """
@@ -17,8 +17,9 @@ from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.paper_style import (AQUA, BLUE, DOUBLE, INK, INK2, METHOD, ORANGE, REF, SINGLE, band, fmt_p,
+from scripts.paper_style import (AQUA, BLUE, DOUBLE, INK, INK2, METHOD, ORANGE, REF, SINGLE, VIOLET, band, fmt_p,
                                  mean_marker, plt, save, title)
+from scripts.t06_ucsd import itr
 from scripts.wp1_summarize import paired
 from ssvep1 import data
 from ssvep1.cir import _design, fit_cir
@@ -27,7 +28,8 @@ R = data.CACHE.parent / "results"
 DATASETS = {"Benchmark": 35, "BETA": 70, "UCSD": 10, "Wearable (wet)": 102, "eldBETA": 100}
 UNSEEN = {"Benchmark": np.arange(16, 24), "BETA": np.arange(16, 24), "UCSD": np.array([1, 4, 7, 10]),
           "Wearable (wet)": np.array([1, 4, 7, 10]), "eldBETA": np.array([3, 4, 5])}
-CURVE_METHODS = ("fbcca", "cir", "oacca", "oacca_teacher", "oaeca_m", "fuse_prior")
+HOSTS = {"OACCA": ("oacca", "fuse_teacher"), "OAECA": ("oaeca_m", "fuse_prior"), "OTDCA": ("otdca", "fuse_otdca")}   # 宿主、PILOT
+CURVE_METHODS = ("fbcca", *sum(HOSTS.values(), ()))
 
 
 def rows(path):
@@ -36,26 +38,20 @@ def rows(path):
 
 
 def predictions(ds, subject):
-    """y (10, n) 与 {方法: 预测 (10, n)}；各任务的呈现顺序在运行时已断言一致，这里再核对一次。"""
-    if ds in ("Benchmark", "BETA"):
-        c = np.load(R / f"t05/C/{ds}/S{subject}.npz")
-        a, b = np.load(R / f"t07/{ds}_S{subject}.npz"), np.load(R / f"t08/{ds}_S{subject}.npz")
-        assert np.array_equal(c["order"], a["orders"]) and np.array_equal(a["orders"], b["orders"])
-        return a["y"], dict(fbcca=c["fbcca"], cir=c["cir"], oacca=c["oacca_original"], oaeca_m=c["oaeca_m"],
-                            oacca_teacher=b["oacca_teacher"], fuse_prior=a["fuse_prior"])
-    if ds == "UCSD":
-        c = np.load(R / f"t06/S{subject}.npz")
-        a, b = np.load(R / f"t07/UCSD_S{subject}.npz"), np.load(R / f"t08/UCSD_S{subject}.npz")
-        assert np.array_equal(c["orders"], a["orders"]) and np.array_equal(a["orders"], b["orders"])
-        return a["y"], dict(fbcca=c["fbcca"], cir=c["cir"], oacca=c["oacca_original"], oaeca_m=c["oaeca_m"],
-                            oacca_teacher=b["oacca_teacher"], fuse_prior=a["fuse_prior"])
-    d = np.load(R / (f"t09/wet_S{subject}.npz" if ds == "Wearable (wet)" else f"e01/w0.5/S{subject}.npz"))
+    """y (10, n) 与 {方法: 预测 (10, n)}，0.5 s；各任务的呈现顺序在运行时已断言一致，这里再核对一次。"""
     if ds == "eldBETA":
+        d = np.load(R / f"e01/w0.5/S{subject}.npz")
         assert np.array_equal(d["unseen"], UNSEEN[ds])
-    return d["y"], {k: d[k] for k in CURVE_METHODS}
+        return d["y"], {k: d[k] for k in CURVE_METHODS}
+    name = ds.split(" ")[0]
+    a, b = np.load(R / f"t17/{name}_S{subject}.npz"), np.load(R / f"t12/B/online/{name}_w0.5/S{subject}.npz")
+    c = np.load(R / {"UCSD": f"t06/S{subject}.npz", "Wearable": f"t09/wet_S{subject}.npz"}.get(name, f"t05/C/{name}/S{subject}.npz"))
+    for d in (b, c):
+        assert np.array_equal(a["orders"], d["orders" if "orders" in d.files else "order"]) and np.array_equal(a["y"], d["y"])
+    return a["y"], {k: (c if k == "fbcca" else b if k in HOSTS["OTDCA"] else a)[k] for k in CURVE_METHODS}
 
 
-def shared_legend(fig, ax, ncol=6, y=1.0):
+def shared_legend(fig, ax, ncol=7, y=1.0):
     h, l = ax.get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=ncol, bbox_to_anchor=(0.5, y), handlelength=2.6, columnspacing=1.4)
 
@@ -117,66 +113,57 @@ def fig_subject_scatter():
     save(fig, "subject_scatter")
 
 
-def mean_of(path, filt, variant, key="acc_unseen"):
-    return 100 * np.mean([float(r[key]) for r in rows(path) if filt(r) and r["variant"] == variant])
-
-
 def prior_quality_points():
-    t5 = rows(ROOT / "results/t05/C/per_subject.csv")
-    m5 = lambda ds, m: 100 * np.mean([float(r["acc40_unseen"]) for r in t5 if r["dataset"] == ds and r["method"] == m])
-    t07, t08, t06, t09 = (ROOT / f"results/{t}/per_subject.csv" for t in ("t07", "t08", "t06", "t09"))
-    pts = {}
-    for ds in ("Benchmark", "BETA"):
-        same = lambda r, ds=ds: r["dataset"] == ds
-        pts[ds] = (m5(ds, "cir") - m5(ds, "fbcca"), mean_of(t08, same, "oacca_teacher") - mean_of(t08, same, "oacca"),
-                   mean_of(t07, same, "oaeca_prior") - mean_of(t07, same, "oaeca_m"))
-    u = lambda r: r["dataset"] == "UCSD"
-    pts["UCSD"] = (mean_of(t06, lambda r: True, "cir", "acc12_unseen") - mean_of(t06, lambda r: True, "fbcca", "acc12_unseen"),
-                   mean_of(t08, u, "oacca_teacher") - mean_of(t08, u, "oacca"), mean_of(t07, u, "oaeca_prior") - mean_of(t07, u, "oaeca_m"))
-    for el, name in (("wet", "Wearable, wet"), ("dry", "Wearable, dry")):
-        f = lambda r, el=el: r["electrode"] == el
-        pts[name] = (mean_of(t09, f, "cir") - mean_of(t09, f, "fbcca"), mean_of(t09, f, "oacca_teacher") - mean_of(t09, f, "oacca"),
-                     mean_of(t09, f, "oaeca_prior") - mean_of(t09, f, "oaeca_m"))
-    e01 = [r for r in rows(ROOT / "results/e01/per_subject.csv") if r["window"] == "0.5"]   # E01 的准确率已是百分数
-    me = lambda m: np.mean([float(r["acc_unseen"]) for r in e01 if r["method"] == m])
-    pts["eldBETA"] = (me("cir") - me("fbcca"), me("oacca_teacher") - me("oacca"), me("oaeca_prior") - me("oaeca_m"))
-    return pts
+    """{数据集: (pCIR − FBCCA, 教师使 OACCA、OAECA、在线 TDCA 提高的点数)}；后三项与表 5 相同，取 paper_result_tables.py 的结果。"""
+    paper = ROOT / "results/paper"
+    x = {r["dataset"]: float(r["mean_diff"]) for r in rows(paper / "extra_tests.csv") if (r["a"], r["b"]) == ("pCIR", "FBCCA")}
+    gain = {(r["host"], r["dataset"]): float(r["mean_diff"]) for r in rows(paper / "routes.csv") if r["comparison"] == "labels"}
+    return {ds: (x[ds], *(gain[h, ds] for h in HOSTS)) for ds in ("Benchmark", "BETA", "UCSD", "Wearable", "eldBETA")}
 
 
 def fig_prior_quality():
     pts = prior_quality_points()
     fig, ax = plt.subplots(figsize=(SINGLE, 2.7))
     ax.axhline(0, color=INK2, lw=0.6), ax.axvline(0, color=INK2, lw=0.6)
-    for name, (x, g1, g2) in pts.items():
-        hollow = name == "Wearable, dry"        # 干电极上 OACCA 低于 FBCCA，空心标出（见图注）
-        ax.plot([x, x], [g1, g2], color=REF, lw=0.6, zorder=2)
-        for g, color, marker in ((g1, BLUE, "o"), (g2, AQUA, "s")):
-            ax.plot(x, g, marker, ms=5.5, color=color, mfc="white" if hollow else color, mec=color if hollow else "white",
-                    mew=1.1 if hollow else 0.8, zorder=4)
-        offset, ha, va = {"UCSD": ((-30, -14), "left", "bottom"), "Wearable, dry": ((7, -4), "left", "center"),
-                          "Wearable, wet": ((7, 0), "left", "center"),
-                          "eldBETA": ((0, 7), "center", "bottom")}.get(name, ((3, 5), "left", "bottom"))
-        ax.annotate(name, (x, max(g1, g2) if name != "Wearable, dry" else g2),
-                    textcoords="offset points", xytext=offset, fontsize=6.3, color=INK2, ha=ha, va=va)
+    for name, (x, *gains) in pts.items():
+        ax.plot([x, x], [min(gains), max(gains)], color=REF, lw=0.6, zorder=2)
+        for dx, g, color, marker in zip((-0.7, 0, 0.7), gains, (BLUE, AQUA, VIOLET), "os^"):   # 横向略错开，避免重叠
+            ax.plot(x + dx, g, marker, ms=5.5, color=color, mec="white", mew=0.8, zorder=4)
+        offset, ha, va = {"Wearable": ((1, 7), "center", "bottom"), "Benchmark": ((-5, 5), "center", "bottom")}.get(name, ((0, 7), "center", "bottom"))
+        ax.annotate(name, (x, max(gains)), textcoords="offset points", xytext=offset, fontsize=6.3, color=INK2, ha=ha, va=va)
     ax.plot([], [], "o", ms=5, color=BLUE, mec="white", label="OACCA host")
     ax.plot([], [], "s", ms=5, color=AQUA, mec="white", label="OAECA host")
-    ax.set_xlim(-17, 30), ax.set_ylim(-9.5, 29)
+    ax.plot([], [], "^", ms=5, color=VIOLET, mec="white", label="Online TDCA host")
+    ax.set_xlim(-18, 27), ax.set_ylim(-2, 31)
     ax.set_xlabel("Zero-cal. prior − FBCCA, unseen accuracy (points)")
     ax.set_ylabel("Gain from prior teacher (points)")
-    ax.legend(loc="upper left", handletextpad=0.3)
     fig.tight_layout()
+    fig.legend(loc="lower center", ncol=3, bbox_to_anchor=(0.54, 0.98), handletextpad=0.2, columnspacing=1.2)
     save(fig, "prior_quality_vs_gain")
     with open(ROOT / "results/paper/figs/prior_quality_points.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["condition", "prior_minus_fbcca", "gain_oacca_host", "gain_oaeca_host"])
+        w.writerow(["condition", "prior_minus_fbcca", "gain_oacca_host", "gain_oaeca_host", "gain_otdca_host"])
         for name, v in pts.items():
             w.writerow([name, *np.round(v, 2)])
 
 
+def window_rows():
+    """各时窗的逐被试结果，准确率为比例。T10 没有在线 TDCA，由 T12 已存的预测按 T10 的定义计算。"""
+    out = rows(ROOT / "results/t10/per_subject.csv")
+    out += [dict(r, dataset="eldBETA", acc_unseen=float(r["acc_unseen"]) / 100) for r in rows(ROOT / "results/e01/per_subject.csv")]
+    for ds, n, targets in (("Benchmark", 35, 40), ("BETA", 70, 40), ("UCSD", 10, 12), ("Wearable", 102, 12)):
+        for w in ("0.3", "0.5", "0.7", "1.0"):
+            for s in range(1, n + 1):
+                d = np.load(R / f"t12/B/online/{ds}_w{w}/S{s}.npz")
+                for m in HOSTS["OTDCA"]:
+                    c = d[m] == d["y"]
+                    out.append(dict(dataset=ds, window=w, method=m, subject=s, acc_unseen=c[np.isin(d["y"], d["unseen"])].mean(),
+                                    acc_all=c.mean(), itr=float(itr(c.mean(), targets, float(w) + 0.5))))
+    return out
+
+
 def fig_window_curves():
-    t10 = rows(ROOT / "results/t10/per_subject.csv")
-    # E01 的准确率是百分数，换成与 T10 相同的比例
-    t10 += [dict(r, dataset="eldBETA", acc_unseen=float(r["acc_unseen"]) / 100) for r in rows(ROOT / "results/e01/per_subject.csv")]
+    t10 = window_rows()
     names = {"Benchmark": "Benchmark", "BETA": "BETA", "UCSD": "UCSD", "Wearable (wet)": "Wearable", "eldBETA": "eldBETA"}
     fig, axes = plt.subplots(2, 5, figsize=(DOUBLE, 3.7), sharex=True)
     for i, ds in enumerate(DATASETS):
@@ -241,10 +228,9 @@ def fig_latency():
 
 
 def fig_supplement():
-    """T16：未见目标数（A）与源被试数（C）对未见目标准确率；C 的被试值先对 3 次抽取平均。"""
-    t16 = rows(ROOT / "results/t16/per_subject.csv")
+    """T16，在线 TDCA 取自 R09：未见目标数（A）与源被试数（C）对未见目标准确率；C 的被试值先对 3 次抽取平均。"""
+    t16 = rows(ROOT / "results/t16/per_subject.csv") + rows(ROOT / "results/r09/per_subject.csv")
     base = dict(every="10", rank="3", kernel="90")
-    methods = ("fbcca", "cir", "oaeca_m", "on_dual", "fuse_prior")
     fig, axes = plt.subplots(2, 2, figsize=(DOUBLE, 4.0))
     for i, ds in enumerate(("Benchmark", "BETA")):
         sub = [r for r in t16 if r["dataset"] == ds and all(r[k] == v for k, v in base.items())]
@@ -254,7 +240,7 @@ def fig_supplement():
                    ["5", "10", "20", f"All ({'31–32' if ds == 'Benchmark' else '63'})"], "Number of source subjects"))
         for row, levels, key, keep, ticks, xlabel in panels:
             ax = axes[row, i]
-            for m in methods:
+            for m in CURVE_METHODS:
                 vals = []
                 for lv in levels:
                     acc = {}
@@ -268,7 +254,7 @@ def fig_supplement():
             ax.set_ylabel("Unseen-target accuracy (%)")
             title(ax, "abcd"[2 * row + i], ds)
     fig.tight_layout(w_pad=1.5, h_pad=1.0)
-    shared_legend(fig, axes[0, 0], ncol=5)
+    shared_legend(fig, axes[0, 0])
     save(fig, "supplement_unseen_sources")
 
 

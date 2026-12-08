@@ -31,30 +31,38 @@ SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率�
 
 | 编号 | 脚本 | 内容 | 论文位置 |
 |---|---|---|---|
-| T02 | `t02_mechanism.py`、`t02_summarize.py` | 测试窗平移 ±12 ms | 第 5.9 节 |
-| T02b | `t02b_latency.py`、`t02b_summarize.py` | 延迟错配扫描与逐试次延迟搜索 | 第 5.9 节，补充材料 S4，图 S2 |
-| T02f、T02h、T03 | `t02f_online_tta.py`、`t02h_reliable_pseudolabel.py`、`t03_beta_internal.py` | 有无先验的 pCIR-OA；在先验与 FBCCA 之间选择伪标签 | 表 4 |
-| T04 | `t04_cross_dataset.py` | 在 Benchmark 上拟合先验，在 BETA 上测试 | 第 5.9 节 |
-| T05 | `t05_baselines.py`、`t05_stage_b.py`、`t05_stage_c.py` | OACCA、OAECA-M 在原协议下的复现；Benchmark 和 BETA 上的基线 | 第 4.3 节，表 3，图 4、6 |
-| T06 | `t06_ucsd.py` | UCSD 数据集 | 表 3，图 4、6 |
-| T07、T08 | `t07_prior_oaeca.py`、`t08_teacher_oacca.py` | OAECA-M 和 OACCA 中的教师 | 表 3，图 2、4、6 |
-| T09 | `t09_wearable.py` | 可穿戴数据集，湿电极和干电极 | 表 3，图 2、4、6 |
-| T10 | `t10_window_curve.py` | 窗长 0.3–1.0 s 与 ITR | 第 5.5 节，图 5 |
-| T11、T15 | `t11_dynamic_stopping.py`、`t11_seen_theta.py`、`t15_wearable_stopping.py` | 因果动态停止；只用已见目标选阈值（`results/t11/seen_theta.md`） | 第 4.2、5.6 节，表 6，图 S3 |
-| T12 | `t12_stage_a.py`、`t12_stage_b.py` | 在线 msCCA、msTRCA、TDCA 在原协议和本文协议下的结果；在线 TDCA 中的教师 | 第 4.3 节，表 3 |
-| T13 | `t13_prior_upgrade.py` | 容量更大的零校准先验 | 表 4 |
-| T14 | `t14_teacher_search.py` | 教师中的逐试次延迟搜索 | 表 4，补充材料 S4 |
-| T16 | `t16_supplement.py` | 未见目标数、超参数、源被试数 | 第 5.10 节，表 7，图 8 |
-| T17 | `t17_two_routes.py` | 标签替换 × 得分融合；宿主实际学习所用伪标签的准确率 | 第 5.2、5.3 节，表 5，图 3 |
-| T20 | `t20_group_a.py`、`t20_group_b.py`、`t20_group_c.py` | 用全部目标拟合的先验、速度—准确率曲线；目标使用不均衡、受控标签准确率；超出已见频段的外推、由源被试预测收益 | 第 5.10 节，补充材料 S2、S3、S5 |
+| T02 | `t02_mechanism.py`、`t02_summarize.py` | 测试窗平移 ±12 ms | 补充材料 S8 |
+| T02b | `t02b_latency.py`、`t02b_summarize.py` | 延迟错配扫描与逐试次延迟搜索 | 补充材料 S8，图 S4 |
+| T02f、T02h、T03 | `t02f_online_tta.py`、`t02h_reliable_pseudolabel.py`、`t03_beta_internal.py` | 有无先验的 pCIR-OA，在先验与 FBCCA 之间选择伪标签；一种呈现顺序 | R06 的基础 |
+| T04 | `t04_cross_dataset.py` | 在 Benchmark 上拟合先验，在 BETA 上测试；一种呈现顺序 | R07 的基础 |
+| T05 | `t05_baselines.py`、`t05_stage_b.py`、`t05_stage_c.py` | OACCA、OAECA-M 在原协议下的复现；Benchmark 和 BETA 上的基线 | 补充材料 S2，表 3，图 4、S2 |
+| T06 | `t06_ucsd.py` | UCSD 数据集 | 表 3，图 4、S2 |
+| T07、T08 | `t07_prior_oaeca.py`、`t08_teacher_oacca.py` | OAECA-M 和 OACCA 中的教师 | 表 3，图 2、S2 |
+| T09 | `t09_wearable.py` | 可穿戴数据集，湿电极和干电极 | 表 3，图 2、4、S2，补充材料 S8 |
+| T10 | `t10_window_curve.py` | 窗长 0.3–1.0 s 与 ITR | 第 5.5 节，图 5，补充材料 S5 |
+| T11、T15 | `t11_dynamic_stopping.py`、`t11_seen_theta.py`、`t15_wearable_stopping.py` | FBCCA、pCIR 和 OAECA-M 在四个数据集上的因果动态停止；只用已见目标选阈值（`results/t11/seen_theta.md`） | 第 4.2、5.6 节，表 6，补充材料 S6 |
+| T12 | `t12_stage_a.py`、`t12_stage_b.py` | 在线 msCCA、msTRCA、TDCA 在原协议和本文协议下的结果；在线 TDCA 中的教师 | 补充材料 S2，表 3、表 5，图 3–6 |
+| T13 | `t13_prior_upgrade.py` | 容量更大的零校准先验 | 第 5.2 节 |
+| T14 | `t14_teacher_search.py` | 教师中的逐试次延迟搜索 | 第 5.2 节，补充材料 S8 |
+| T16 | `t16_supplement.py` | 未见目标数、超参数、源被试数 | 第 5.8 节，表 4、表 7，图 7 |
+| T17 | `t17_two_routes.py` | 标签替换 × 得分融合；宿主实际学习所用伪标签的准确率 | 第 5.3 节，表 5，图 3 |
+| T20 | `t20_group_a.py`、`t20_group_b.py`、`t20_group_c.py` | 用全部目标拟合的先验；目标使用不均衡、受控标签准确率；超出已见频段的外推、由源被试预测收益 | 第 5.8 节，补充材料 S4、S8 |
 | T21 | `t21_electrode_check.py`、`t21_table3_fill.py` | 可穿戴数据集的电极索引；UCSD 和可穿戴数据集上的免训练方法与 tt-CCA | 补充材料 S1，图 S1，表 3 |
-| E01 | `e01_eldbeta.py` | eldBETA | 表 3，图 2–6，第 5.1–5.7 节 |
-| R03 | `r03_first_presentation.py` | 未见目标首次呈现与之后呈现的准确率；bootstrap 区间 | 第 5.1、5.4 节 |
-| | `paper_timing.py`、`paper_timing_long.py` | 计算开销 | 第 5.11 节，表 8 |
+| E01 | `e01_eldbeta.py` | eldBETA | 表 3，图 2–5、S2，第 5.1–5.6 节 |
+| R03 | `r03_first_presentation.py` | 未见目标首次呈现与之后呈现的准确率；bootstrap 区间 | 第 5.4 节，补充材料 S3 |
+| R04 | `r04_closed_set.py` | UCSD、可穿戴数据集和 eldBETA 上的 ott-CCA 与 CSSFT | 第 5.1 节，表 3 |
+| R04 | `r04_zero_check.py` | 全部目标都有源模板以及候选目标为子集时的 tt-CCA | 第 5.1 节，补充材料 S2 |
+| R05 | `r05_ablation_cells.py` | BETA 上去掉低秩核偏移；eldBETA 上在线 TDCA 只融合得分 | 表 4、表 5 |
+| R06 | `r06_ablation_ten_orders.py` | 去掉先验、在线自适应或标签选择的教师，单独使用和接入 OAECA-M，十种呈现顺序 | 第 5.2 节，表 4 |
+| R07 | `r07_cross_dataset_ten_orders.py` | 在 Benchmark 上拟合先验，在 BETA 上测试，十种呈现顺序 | 补充材料 S8 |
+| R08 | `r08_stopping_three_hosts.py` | 三种宿主在五个数据集上的因果动态停止 | 第 5.6 节，表 6，补充材料 S6，图 S3 |
+| R09 | `r09_sensitivity_otdca.py` | 以在线 TDCA 为宿主运行 T16 的各项设置 | 第 5.8 节，表 7，图 7 |
+| R10 | `r10_label_selection.py` | 教师内部所选标签的正确率 | 补充材料 S4 |
+| | `paper_timing.py`、`paper_timing_long.py` | 计算开销 | 第 5.9 节，补充材料 S7 |
 
 `wp1_feasibility.py`、`wp1_summarize.py`、`t02d_latent_cir.py` 和 `t02e_unlabeled_spatial.py` 中有上述实验调用的函数；这几个脚本自身的实验没有写进论文。
 
-每个脚本把汇总表写到 `results/<编号>/`，把逐试次预测写到 `~/datasets_cache/SSVEP_derived/results/<编号>/`。部分实验读取前面实验保存的预测，因此请按编号顺序运行。有些实验需要数小时。
+每个脚本把汇总表写到 `results/<编号>/`，把逐试次预测写到 `~/datasets_cache/SSVEP_derived/results/<编号>/`。部分实验读取前面实验保存的预测，因此请先按编号顺序运行 T 系列，再运行 E01，最后运行 R 系列。有些实验需要数小时。
 
 ## 数据
 
@@ -82,19 +90,21 @@ UCSD 的试次按窗长分别从 256 Hz 重采样到 250 Hz，只用截至窗末
 pip install -r requirements.txt
 python scripts/paper_tables.py                 # 由 T05–T09 生成表 3，写到 results/paper/
 python scripts/paper_table3_significance.py    # 表 3 的显著性标记
-python scripts/paper_table7_significance.py    # 表 7 的显著性标记
+python scripts/paper_result_tables.py          # 第 5 节的比较、表 4、5、7，补充材料 S3 和 S5
+python scripts/paper_all_pairs.py              # 第 5.1 节中与现有方法的 180 项比较
+python scripts/paper_stopping.py               # 第 5.6 节的比较，补充材料 S6 和图 S3
 python scripts/paper_extra_tests.py            # 第 5、6 节和补充材料 S4 中的其他配对检验
 ```
 
-以上脚本只读取 `results/`，只有 `paper_extra_tests.py` 还需要 T12、T17 和 E01 的逐试次预测。表 3 中在线 msCCA、msTRCA、TDCA 的行来自 `results/t12/`，UCSD 和可穿戴数据集上其余的格子来自 `results/t21/`，eldBETA 一列来自 `results/e01/`。
+以上脚本只读取 `results/`，只有 `paper_result_tables.py`、`paper_stopping.py` 和 `paper_extra_tests.py` 还需要 T12、T17 和 E01 的逐试次预测。表 3 中在线 msCCA、msTRCA、TDCA 的行来自 `results/t12/`，ott-CCA 和 CSSFT 的行来自 `results/t12/` 和 `results/r04/`，UCSD 和可穿戴数据集上其余的格子来自 `results/t21/`，eldBETA 一列来自 `results/e01/`。表 6 及其显著性标记来自 `results/r08/summary.csv` 和 `results/r08/comparisons.csv`。
 
-`scripts/paper_figures.py` 把图 2、4–6、图 8、图 S1 和图 S2 写到 `results/paper/figs/`。其中图 2、5、6、8、S1、S2 只需要 `results/`；单独生成某一张图，例如图 5：
+`scripts/paper_figures.py` 把图 2、4、5、7、S1、S2 和 S4 写到 `results/paper/figs/`。其中图 2、7、S1、S2、S4 只需要 `results/`，图 4、5 还需要逐试次预测；画图 S2 之前先运行 `paper_extra_tests.py` 和 `paper_result_tables.py`。单独生成某一张图，例如图 S2：
 
 ```bash
-python -c "from scripts.paper_figures import fig_window_curves; fig_window_curves()"
+python -c "from scripts.paper_figures import fig_prior_quality; fig_prior_quality()"
 ```
 
-图 4（学习曲线）和图 3（伪标签准确率，`scripts/paper_interpret.py`）需要各实验的逐试次预测。图 7（`scripts/paper_interpret.py`）和图 S3（速度—准确率曲线，`python scripts/t20_group_a.py summarize`）还需要原始数据。
+图 3（伪标签准确率）和图 6（模板、空间滤波器和逐目标收益）由 `scripts/paper_interpret.py` 生成，都需要逐试次预测，图 6 还需要原始数据。
 
 测试：在仓库根目录运行 `python -m pytest tests`。测试会读取原始数据和预处理缓存。
 

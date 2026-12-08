@@ -1,0 +1,25 @@
+{
+  "window": 0.5,
+  "BETA": {
+    "unseen": "grid8",
+    "every": 10,
+    "rank": 0,
+    "kernel": 90,
+    "n_source": null,
+    "draw": null
+  },
+  "eldBETA": "z(pCIR-OA)+z(online TDCA), seeds as E01",
+  "order_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "elapsed_seconds": 1110.7042830330029
+}

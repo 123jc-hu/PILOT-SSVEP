@@ -21,7 +21,7 @@ from ssvep1 import data, oaeca, online_checkpoint as stream
 WINDOWS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
 THETA = np.geomspace(1e-3, 0.3, 8)
 METHODS = ("fbcca", "cir", "oaeca_m", "fuse_prior")
-FUSION_HOST = {"fuse_teacher": "oacca_teacher", "fuse_prior": "oaeca_prior"}
+FUSION_HOST = {"fuse_teacher": "oacca_teacher", "fuse_prior": "oaeca_prior", "fuse_otdca": "otdca_teacher"}
 PAIRS = dict(Benchmark="BETA", BETA="Benchmark")
 DATASETS = tuple(PAIRS)
 FIXED_PEAK = dict(Benchmark=179.70, BETA=138.74)
@@ -41,11 +41,11 @@ GATE_HEADER = (
 )
 
 
-def replay_checkpoint(checkpoint, order, observable_until, methods):
+def replay_checkpoint(checkpoint, order, observable_until, methods, seed=0):
     """只推进已经到达当前检查点的试次，刷新时钟仍按原始呈现位置。"""
     available = observable_until >= checkpoint.window
     indices = order[available]
-    models = {base: stream.OnlineCheckpoint(checkpoint, base)
+    models = {base: stream.OnlineCheckpoint(checkpoint, base, seed)
               for base in dict.fromkeys(FUSION_HOST.get(m, m) for m in methods)
               if base not in ("fbcca", "cir")}
     dual = next((model.dual for model in models.values() if model.dual is not None), None)
@@ -112,7 +112,7 @@ def simulate(checkpoints, windows, orders, theta, methods):
                 reached = np.flatnonzero(available[first_m, first_t, seed])
                 requested = tuple(dict.fromkeys(methods[mi] for mi, _ in group))
                 # 同一完整可得性掩码的路径具有同一因果历史，可复用这次打分。
-                results, _ = replay_checkpoint(checkpoint, order, until, requested)
+                results, _ = replay_checkpoint(checkpoint, order, until, requested, seed)
                 for mi, ti in group:
                     labels, reliability = results[methods[mi]]
                     accept = (reliability >= theta[ti]) | (wi == len(windows) - 1)
