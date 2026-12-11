@@ -5,7 +5,8 @@ English | [中文](README.zh-CN.md)
 Code and summary results for the manuscript
 
 > **PILOT: Calibration-free online SSVEP decoding at unseen frequencies with population stimulus priors**
-> Jincheng Hu, Jiaxin Li, Ping Xie, Sha Wang, Mengchen Liu, Guoqian Jiang (Yanshan University)
+> Jincheng Hu, Jiaxin Li, Ping Xie, Sha Wang, Mengchen Liu, Guoqian Jiang (Yanshan University)  
+> Preprint: bioRxiv, https://doi.org/10.64898/2026.12.07.772147
 
 A new user of an SSVEP brain–computer interface meets frequencies that no previous user has seen, and has only unlabeled trials. PILOT is a plug-in framework for existing online methods in this setting:
 
@@ -107,6 +108,18 @@ python -c "from scripts.paper_figures import fig_prior_quality; fig_prior_qualit
 Fig. 3 (pseudo-label accuracy) and Fig. 6 (templates, spatial filters and gains per target) are drawn by `scripts/paper_interpret.py`; both need the per-trial predictions, and Fig. 6 also needs the data.
 
 Tests: `python -m pytest tests` from the repository root. They read the raw data and the preprocessed caches.
+
+## Citation
+
+```bibtex
+@article{hu2026pilot,
+  title   = {PILOT: Calibration-free online SSVEP decoding at unseen frequencies with population stimulus priors},
+  author  = {Hu, Jincheng and Li, Jiaxin and Xie, Ping and Wang, Sha and Liu, Mengchen and Jiang, Guoqian},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.12.07.772147}
+}
+```
 
 ## Third-party code
 

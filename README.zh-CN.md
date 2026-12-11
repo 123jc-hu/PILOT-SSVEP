@@ -5,7 +5,8 @@
 本仓库是以下论文的代码和汇总结果：
 
 > **PILOT: Calibration-free online SSVEP decoding at unseen frequencies with population stimulus priors**
-> Jincheng Hu, Jiaxin Li, Ping Xie, Sha Wang, Mengchen Liu, Guoqian Jiang（燕山大学）
+> Jincheng Hu, Jiaxin Li, Ping Xie, Sha Wang, Mengchen Liu, Guoqian Jiang（燕山大学）  
+> 预印本：bioRxiv，https://doi.org/10.64898/2026.12.07.772147
 
 SSVEP 脑机接口的新用户会遇到此前所有用户都没见过的频率，而且只有无标签试次。PILOT 是面向这一场景、可接入现有在线方法的即插即用框架：
 
@@ -107,6 +108,18 @@ python -c "from scripts.paper_figures import fig_prior_quality; fig_prior_qualit
 图 3（伪标签准确率）和图 6（模板、空间滤波器和逐目标收益）由 `scripts/paper_interpret.py` 生成，都需要逐试次预测，图 6 还需要原始数据。
 
 测试：在仓库根目录运行 `python -m pytest tests`。测试会读取原始数据和预处理缓存。
+
+## 引用
+
+```bibtex
+@article{hu2026pilot,
+  title   = {PILOT: Calibration-free online SSVEP decoding at unseen frequencies with population stimulus priors},
+  author  = {Hu, Jincheng and Li, Jiaxin and Xie, Ping and Wang, Sha and Liu, Mengchen and Jiang, Guoqian},
+  journal = {bioRxiv},
+  year    = {2026},
+  doi     = {10.64898/2026.12.07.772147}
+}
+```
 
 ## 第三方代码
 
