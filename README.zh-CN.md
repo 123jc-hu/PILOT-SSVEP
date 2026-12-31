@@ -83,6 +83,14 @@ UCSD 的试次按窗长分别从 256 Hz 重采样到 250 Hz，只用截至窗末
 
 预处理后的数组缓存在 `~/datasets_cache/SSVEP_derived/`。如需使用其他位置，修改 `ssvep1/data.py` 开头的 `RAW` 和 `CACHE`，以及 `ssvep1/ucsd.py`、`ssvep1/wearable.py`、`ssvep1/eldbeta.py` 中的 `RAW`。
 
+**可选的 Benchmark 元数据检查。** 40 个类别按键盘顺序排列。从 0 开始计数，第 1 类为 9 Hz，第 8 类为 8.2 Hz。对频率排序会掩盖这两个类别互换的问题。无需原始数据即可核对缓存。请将 [SSTIM 整理的 Wang 等人的目标表](https://raw.githubusercontent.com/w3c-cg/sstim/90a2675c02ab8a914ab216d1b247f20e508edbe8/static/ontology/instances/protocols/wang-2017-ssvep-40-target-speller.ttl) 保存为 `wang.ttl`。将下方路径改为已有缓存的路径并运行命令。脚本使用 NumPy，只有这项检查需要额外安装 RDFLib。
+
+```sh
+python scripts/check_benchmark_targets.py path/to/benchmark_tw0.5_norm5.npz wang.ttl
+```
+
+脚本只读取 `freqs` 和 `phases`，将弧度换算为周期数后按整周期取模比较。类别 0 对应目标 01。此检查只核对目标表，无法验证脑电试次的顺序。
+
 被试分为 10 折：Benchmark 和 BETA 按 `splits/10fold_subjects.csv`，UCSD 每次留出一名被试，可穿戴数据集和 eldBETA 按被试编号划分，第 *k* 折测试 (编号 − 1) mod 10 = *k* 的被试。
 
 ## 复现表和图
