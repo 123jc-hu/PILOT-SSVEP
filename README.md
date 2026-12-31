@@ -83,6 +83,14 @@ In the wearable dataset the electrode index documented as wet behaves as the dry
 
 Preprocessed arrays are cached under `~/datasets_cache/SSVEP_derived/`. To use other locations, change `RAW` and `CACHE` at the top of `ssvep1/data.py` and `RAW` in `ssvep1/ucsd.py`, `ssvep1/wearable.py` and `ssvep1/eldbeta.py`.
 
+**Optional Benchmark metadata check.** The 40 classes are in keyboard order. For example, zero-based class 1 is 9 Hz and class 8 is 8.2 Hz. Sorting the frequencies would hide a swap between those classes. To check a cache without the raw data, save the [SSTIM transcription of the Wang et al. target table](https://raw.githubusercontent.com/w3c-cg/sstim/90a2675c02ab8a914ab216d1b247f20e508edbe8/static/ontology/instances/protocols/wang-2017-ssvep-40-target-speller.ttl) as `wang.ttl`. Run the following command with the path to your cache. It uses NumPy and requires RDFLib only for this check.
+
+```sh
+python scripts/check_benchmark_targets.py path/to/benchmark_tw0.5_norm5.npz wang.ttl
+```
+
+The script reads only `freqs` and `phases`. It compares radians modulo a full turn with the reference phases in cycles. Class 0 maps to target 01. This checks the lookup table alone. It cannot verify the order of the EEG trials.
+
 Subjects are split into ten folds: Benchmark and BETA by `splits/10fold_subjects.csv`, UCSD by leaving one subject out, and the wearable dataset and eldBETA by subject number, with fold *k* testing the subjects whose (number − 1) mod 10 = *k*.
 
 ## Reproducing the tables and figures
